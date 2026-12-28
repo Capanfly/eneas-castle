@@ -1,4 +1,4 @@
-# strada larga e rovinata tra i due castelli, una per arena: python strade.py -> fonte/strade/s0..s5.webp
+# strada larga e rovinata tra i due castelli, una per arena: python strade.py -> fonte/strade/s0..s11.webp
 import numpy as np,os
 from PIL import Image,ImageFilter
 Q=os.path.dirname(os.path.abspath(__file__))+'/';os.makedirs(Q+'fonte/strade',exist_ok=True)
@@ -12,9 +12,12 @@ F=lambda x,y,s,o=4:sum(N(x*2**k,y*2**k,s+k)*.5**k for k in range(o))/(2-.5**(o-1
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 C=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)])/255.
 # terra scura, terra, terra chiara, pietra, luce pietra, erba o neve del bordo
-A=[('#4a3420','#86633c','#b98f5c','#8f8b82','#cfc9ba','#2f6a14'),('#3a2016','#7a4527','#b0693a','#84675a','#d29a74','#6b3a0e'),
-   ('#5f7590','#93a9c2','#c9d9ea','#76869c','#dfeaf6','#eef5fc'),('#0c1c2a','#1c3a4c','#35607a','#2f4a62','#6f9ab8','#0d3440'),
-   ('#1a0806','#3a1410','#64261a','#33201e','#8a4a34','#200806'),('#574436','#94796a','#c9ab9c','#a89a9e','#efe0e2','#5f4c12')]
+A=[('#4a3a24','#8d7048','#c4a673','#8f8f88','#d6d2c4','#3c8540'),('#4a2410','#8c4c20','#c47a38','#8a6650','#dca070','#c07424'),
+   ('#6a86ad','#9ab6da','#cfe0f4','#7e94b4','#e6f0fb','#c4d9f6'),('#041e2c','#0e3f54','#28708a','#2c5a6e','#7cc4d6','#0a5266'),
+   ('#0c0607','#241516','#44221c','#2c2222','#80432e','#1c1212'),('#5a4638','#a08468','#d8bb98','#b8a8a4','#f6e8dc','#bb8a4a'),
+   ('#1c1216','#4a2f26','#96613a','#57464a','#d0935a','#2c1c1a'),('#2f7d80','#66b3ac','#b8e4d4','#5e9c98','#d4f2e4','#e08a94'),
+   ('#4a2c74','#8458b0','#c49ae0','#8c74c4','#f0dcff','#7446a4'),('#23273a','#444a64','#747c9c','#6c7490','#c4d0e4','#3a4060'),
+   ('#8c8478','#c4bca8','#f0e2b8','#b8bccc','#fffaf0','#c89a3c'),('#07060e','#1a1628','#3a3050','#2a2640','#8a78b0','#120e20')]
 def strada(a):
     ds,dm,dl,ps,pl,er=map(C,A[a])
     # bordi: larga in mezzo, stretta ai castelli, con smottamenti
@@ -49,10 +52,13 @@ def strada(a):
     if a==4: # crepe di lava
         z=np.abs(F(X/38,D/70,61)-.5);w=F(X/20,D/40,63);g=np.exp(-(z/.03)**2)*ss(.42,.6,w);l=np.exp(-(z/.009)**2)*ss(.45,.6,w)
         c=c+g[...,None]*C('#c01800')*.9;c=c*(1-l[...,None])+l[...,None]*C('#ffb21e')
+    if a in(9,11): # braci fredde nelle crepe; per la Vampa meta' blu e meta' rosse
+        z=np.abs(F(X/38,D/70,61)-.5);w=F(X/20,D/40,63);g=np.exp(-(z/.03)**2)*ss(.42,.6,w);l=np.exp(-(z/.009)**2)*ss(.45,.6,w)
+        t=(ss(330,430,X) if a==11 else X*0)[...,None];c=c+g[...,None]*(C('#0a50d0')*(1-t)+C('#c81e10')*t)*.8;c=c*(1-l[...,None])+l[...,None]*(C('#7fd8ff')*(1-t)+C('#ffb050')*t)
     # bordo: ombra e ciuffi
     c*=(.62+.38*ss(.2,2.4,e))[...,None]
     for _ in range(520):
-        x=r.uniform(3,757);k=int(x*U);sotto=r.random()<.72;y=(giu if sotto else su)[0,min(k,W-1)]+r.uniform(-.9,1.1);h=r.uniform(1.,2.7) if sotto else r.uniform(.5,1.2)
+        x=r.uniform(3,757);k=int(x*U);sotto=r.random()<.72;y=(giu if sotto else su)[0,min(k,W-1)]+(r.uniform(-.9,1.1) if sotto else r.uniform(-1.7,-.7));h=r.uniform(1.,2.7) if sotto else r.uniform(.5,1.2)
         for b in range(4):
             dx=r.uniform(-1.4,1.4);hh=h*r.uniform(.6,1);bend=r.uniform(-.8,.8);tn=r.uniform(.6,1.45)
             for s in range(int(hh*U)):
@@ -61,4 +67,4 @@ def strada(a):
     im=np.dstack([np.clip(c,0,1),m]);im=Image.fromarray((im*255).astype('uint8'),'RGBA');rgb=im.convert('RGB').filter(ImageFilter.ModeFilter(3)).filter(ImageFilter.UnsharpMask(1.2,60,2));rgb.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(.6)));return rgb
 if __name__=='__main__':
     import sys
-    for a in map(int,sys.argv[1:] or range(6)): strada(a).save(Q+'fonte/strade/s%d.webp'%a,quality=88,method=6)
+    for a in map(int,sys.argv[1:] or range(len(A))): strada(a).save(Q+'fonte/strade/s%d.webp'%a,quality=88,method=6)
