@@ -75,8 +75,8 @@ const CMD = {
   bruno: { n: "Bruno", a: 0, z: "Colpo tellurico", d: "Scuote la base del castello nemico e stordisce le truppe" },
   vela: { n: "Vela", a: 1, z: "Pioggia di frecce", d: "Colpisce tutte le truppe nemiche in campo" },
   cenere: { n: "Fra Cenere", a: 2, z: "Rogo", d: "Incendia 10 blocchi del castello nemico" },
-  nix: { n: "Nix", a: 3, z: "Manto d'ombra", d: "Le tue truppe sono intoccabili per 5 secondi" },
-  ondina: { n: "Ondina", a: 4, z: "Marea", d: "Cura truppe e Vampa" }
+  nix: { n: "Nix", a: 3, z: "Manto d'ombra", d: "Ferisce i nemici e protegge le tue truppe per 5 secondi" },
+  ondina: { n: "Ondina", a: 4, z: "Marea", d: "Travolge i nemici, cura le tue truppe e la Vampa" }
 };
 const MK = Object.keys(CMD);
 const CASTLE = [
@@ -214,7 +214,7 @@ function power(g, s) {
       u.ice = 0;
       u.cd = 0;
       u.hp = Math.min(u.max, u.hp + u.max * 0.4);
-    }
+    } else hurt(g, u, 150 * m);
   }
   if (k === "cenere") {
     const l = [];
@@ -223,6 +223,10 @@ function power(g, s) {
   }
   if (k === "ondina") {
     for (const u of g.u) if (u.s === s) u.hp = Math.min(u.max, u.hp + u.max);
+    else {
+      hurt(g, u, 100 * m);
+      if (!CARDS[u.k].decay && !(u.sh > 0)) u.x = s ? Math.min(u.x, Math.max(106, u.x - 35)) : Math.max(u.x, Math.min(374, u.x + 35));
+    }
     const S = g.sd[s];
     S.h = Math.min(S.hm, S.h + S.hm * 0.24);
   }
@@ -584,7 +588,7 @@ function bot(g, s, k) {
   const S = g.sd[s], E = g.sd[1 - s], dir = s ? -1 : 1, home2 = s ? WW : 0, foes = g.u.filter((u) => u.s !== s), mine2 = g.u.filter((u) => u.s === s), near = foes.filter((u) => Math.abs(u.x - home2) < WW / 2 + 20), [a0, a1] = spanOf(s), front = s ? a0 : a1, back = s ? a1 : a0;
   if (ready(S) && Math.random() < 0.3 + k * 0.5) {
     const c = g.pl[s].cmd;
-    if (c === "vela" && foes.length > 2 || c === "nix" && mine2.length > 2 || c === "ondina" && S.h < S.hm * 0.8 || c === "cenere" || c === "bruno") return ["z"];
+    if (c === "vela" && foes.length > 2 || c === "nix" && (mine2.length > 2 || foes.length > 2) || c === "ondina" && (S.h < S.hm * 0.8 || foes.length > 2) || c === "cenere" || c === "bruno") return ["z"];
   }
   const L = [];
   for (let i = 0; i < 4; i++) {
@@ -18382,10 +18386,13 @@ function statH(k, s) {
       riga("Durata del fuoco", 12, null, "", " secondi");
     }
     if (k === "nix") {
+      q("Danno a ogni truppa", 150, 0.45);
       riga("Truppe intoccabili per", 5, null, "", " secondi");
       riga("Cura delle truppe", "40%", 0.4);
     }
     if (k === "ondina") {
+      q("Danno a ogni truppa", 100, 0.3);
+      riga("Respinge", "Le truppe nemiche", null);
       riga("Cura delle truppe", "100%", 1);
       q("Cura della Vampa", HEART * 0.24, 0.24);
     }
@@ -19397,8 +19404,8 @@ const GU_Z={
  bruno:m=>['Danno a castello e truppe','Danneggia le due file più basse del castello nemico, '+guN(52*m)+' a blocco, e quello che sta sopra può crollare. Toglie '+guN(52*m)+' anche a tutte le truppe nemiche e le blocca per 3 secondi.','Usalo quando le mura in basso sono già rovinate.'],
  vela:m=>['Danno alle truppe','Toglie '+guN(330*m)+' a tutte le truppe nemiche in campo, anche a quelle che volano. Non tocca il castello.','Usalo quando il campo è pieno di nemici.'],
  cenere:()=>['Danno al castello','Incendia 10 blocchi a caso del castello nemico per 12 secondi. Il legno brucia in fretta, la pietra meno, il ferro pochissimo. Il fuoco può passare ai blocchi di legno vicini.','Usalo presto: il fuoco ha bisogno di tempo.'],
- nix:()=>['Protegge, non fa danno','Tutte le tue truppe recuperano il 40% della vita, si liberano dal gelo e per 5 secondi nessuno può ferirle.','Usalo quando le tue truppe arrivano sotto il castello nemico.'],
- ondina:()=>['Cura, non fa danno','Tutte le tue truppe tornano a vita piena e la tua Vampa recupera il 24%.','Usalo quando la tua Vampa sta per spegnersi.']};
+ nix:m=>['Danno alle truppe e protezione','Toglie '+guN(150*m)+' a tutte le truppe nemiche. Le tue recuperano il 40% della vita, si liberano dal gelo e per 5 secondi nessuno può ferirle.','Usalo in mezzo alla mischia, quando le tue truppe avanzano verso il castello nemico.'],
+ ondina:m=>['Danno alle truppe e cura','Un’onda toglie '+guN(100*m)+' a tutte le truppe nemiche e le spinge indietro. Le tue truppe tornano a vita piena e la tua Vampa recupera il 24%.','Usalo quando i nemici sono sotto il tuo castello e la Vampa è in pericolo.']};
 const GU_P=[
  ()=>guB('Come si vince','Spegni la <b>Vampa</b>, la fiamma dentro il castello nemico. Se dopo '+MATCH/60+' minuti sono accese tutte e due, vince chi ha il castello messo meglio: la Vampa conta per il 60%, le mura per il 40%.')
   +guB('Truppe','Trascina la carta sulla tua metà del campo. Le truppe camminano e combattono da sole.')

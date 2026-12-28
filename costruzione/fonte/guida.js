@@ -6,8 +6,8 @@ const GU_Z={
  bruno:m=>['Danno a castello e truppe','Danneggia le due file più basse del castello nemico, '+guN(52*m)+' a blocco, e quello che sta sopra può crollare. Toglie '+guN(52*m)+' anche a tutte le truppe nemiche e le blocca per 3 secondi.','Usalo quando le mura in basso sono già rovinate.'],
  vela:m=>['Danno alle truppe','Toglie '+guN(330*m)+' a tutte le truppe nemiche in campo, anche a quelle che volano. Non tocca il castello.','Usalo quando il campo è pieno di nemici.'],
  cenere:()=>['Danno al castello','Incendia 10 blocchi a caso del castello nemico per 12 secondi. Il legno brucia in fretta, la pietra meno, il ferro pochissimo. Il fuoco può passare ai blocchi di legno vicini.','Usalo presto: il fuoco ha bisogno di tempo.'],
- nix:()=>['Protegge, non fa danno','Tutte le tue truppe recuperano il 40% della vita, si liberano dal gelo e per 5 secondi nessuno può ferirle.','Usalo quando le tue truppe arrivano sotto il castello nemico.'],
- ondina:()=>['Cura, non fa danno','Tutte le tue truppe tornano a vita piena e la tua Vampa recupera il 24%.','Usalo quando la tua Vampa sta per spegnersi.']};
+ nix:m=>['Danno alle truppe e protezione','Toglie '+guN(150*m)+' a tutte le truppe nemiche. Le tue recuperano il 40% della vita, si liberano dal gelo e per 5 secondi nessuno può ferirle.','Usalo in mezzo alla mischia, quando le tue truppe avanzano verso il castello nemico.'],
+ ondina:m=>['Danno alle truppe e cura','Un’onda toglie '+guN(100*m)+' a tutte le truppe nemiche e le spinge indietro. Le tue truppe tornano a vita piena e la tua Vampa recupera il 24%.','Usalo quando i nemici sono sotto il tuo castello e la Vampa è in pericolo.']};
 const GU_P=[
  ()=>guB('Come si vince','Spegni la <b>Vampa</b>, la fiamma dentro il castello nemico. Se dopo '+MATCH/60+' minuti sono accese tutte e due, vince chi ha il castello messo meglio: la Vampa conta per il 60%, le mura per il 40%.')
   +guB('Truppe','Trascina la carta sulla tua metà del campo. Le truppe camminano e combattono da sole.')
