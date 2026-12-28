@@ -14,6 +14,9 @@ def applica(O):
     s=cambia(s,'  setTimeout(connect,50);','  setTimeout(connect,50);setTimeout(scenaPrima,300);')
     # con il movimento ridotto la scena resta, in versione calma
     s=cambia(s,'if(W.cd>3.32&&!quietFilm())showdown()','if(W.cd>3.32)showdown()')
+    # nelle impostazioni: metti il gioco nella Home (solo dal browser)
+    s=cambia(s,'<div class="ln"><div><b>Nome</b><small>${esc(me.name','${parent.INSTALLA && !parent.EAPP ? `<div class="ln"><div><b>App</b><small>Il gioco nella schermata Home, a schermo intero</small></div><button data-a="installa">Aggiungi</button></div>` : ""}<div class="ln"><div><b>Nome</b><small>${esc(me.name')
+    s=cambia(s,' film3:d=>showRoyalFilm',' installa:()=>parent.INSTALLA?.(),\n film3:d=>showRoyalFilm')
     # l'avversario non usa mai il tuo stesso comandante
     s=cambia(s,'cm = MK.filter((k) => CMD[k].a <= a);','cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));')
     classi=lambda s,*c:[s:=cambia(s,a,b) for a,b in c][-1]

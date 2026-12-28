@@ -18620,7 +18620,7 @@ function gfx() {
   SW = 0;
 }
 function settings() {
-  dlg(head("Impostazioni") + `${volH()}<div class="ln"><div><b>Audio</b><small>Su iPhone alza il volume e togli il silenzioso</small></div><button data-a="mute">${muteT()}</button></div><div class="ln"><div><b>Grafica</b><small>Premium per animazioni più fluide</small></div><button data-a="gfx">${me.lq ? "Leggera" : "Premium"}</button></div><div class="ln"><div><b>Nome</b><small>${esc(me.name || "Non scelto")}</small></div><button data-a="nome">Cambia</button></div><div class="ln"><div><b>Come si gioca</b><small>Regole e comandi</small></div><button data-a="help">Apri</button></div>`);
+  dlg(head("Impostazioni") + `${volH()}<div class="ln"><div><b>Audio</b><small>Su iPhone alza il volume e togli il silenzioso</small></div><button data-a="mute">${muteT()}</button></div><div class="ln"><div><b>Grafica</b><small>Premium per animazioni più fluide</small></div><button data-a="gfx">${me.lq ? "Leggera" : "Premium"}</button></div>${parent.INSTALLA && !parent.EAPP ? `<div class="ln"><div><b>App</b><small>Il gioco nella schermata Home, a schermo intero</small></div><button data-a="installa">Aggiungi</button></div>` : ""}<div class="ln"><div><b>Nome</b><small>${esc(me.name || "Non scelto")}</small></div><button data-a="nome">Cambia</button></div><div class="ln"><div><b>Come si gioca</b><small>Regole e comandi</small></div><button data-a="help">Apri</button></div>`);
 }
 function profile() {
   const t = me.st.w + me.st.l;
@@ -19422,6 +19422,7 @@ function friendsD() {
 const helpD = () => dlg(head("Come si gioca") + `<p><b class="y">Obiettivo.</b> Spegni la Vampa, lo spirito di fuoco che tiene in piedi il castello avversario. Dopo 3 minuti vince chi ha il castello messo meglio.</p><p><b class="y">Truppe.</b> Trascina la carta sul campo: marciano da sole. Se due truppe si incontrano, combattono.</p><p><b class="y">Tiri.</b> Scegli una carta azzurra, premi sul campo, trascina all'indietro come una fionda e rilascia. Togli i blocchi in basso e quelli sopra crollano.</p><p><b class="y">Energia.</b> Ogni carta ha un costo. L'energia si ricarica da sola e raddoppia nell'ultimo minuto.</p><p><b class="y">Comandante.</b> In partita parte dallo stadio 1 e si evolve solo dimostrando potenza: danni al castello, blocchi distrutti e truppe eliminate. Chi evolve per primo obbliga l'altro a fare il doppio. Allo stadio 3 sblocca la mossa finale: una sola volta a partita.</p><p><b class="y">Crescere.</b> Le vittorie danno trofei e buste. Le buste pi\xF9 rare impiegano pi\xF9 tempo ad aprirsi, e ogni vittoria toglie 10 minuti a quella in apertura.</p><p><b class="y">Evoluzioni.</b> Ogni carta ha 3 stadi. Per evolverla serve vincere con quella carta nel mazzo e portarla al livello giusto con le copie trovate nelle buste.</p><p class="dim">Tasti: 1, 2, 3, 4 per le carte, barra spaziatrice per il comandante, Esc per annullare.</p>`);
 let cardSource=null;
 const ACT = {
+ installa:()=>parent.INSTALLA?.(),
  classi:d=>{snd("tap");kPagina(d.s||0)},kusa:d=>{const c=KDI[d.k];if(!c||me.kx[c.s]<KPUNTI[c.i])return;me.ke[c.s]=me.ke[c.s]===d.k?"":d.k;save();snd("tap");const y=$("ov").scrollTop;kPagina(c.s);$("ov").scrollTop=y},
  film3:d=>showRoyalFilm(d.k||MK[0]),
  roster:()=>showCast(),trials:()=>folio(lead,true), story:d=>folio(d.k?[...MK,...CK].indexOf(d.k):0),
