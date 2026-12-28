@@ -49,6 +49,6 @@ F=[]; T=0
 for r,_,x in os.walk(O):
     for y in x: p=os.path.relpath(os.path.join(r,y),O); F.append(p); T+=os.path.getsize(O+p)
 v=hashlib.sha256(b''.join(open(O+f,'rb').read() for f in sorted(F))).hexdigest()[:10]
-prio=lambda f:(f.endswith('.mp4'),f.startswith('r/') and not f.endswith('.jpeg'),f)
+prio=lambda f:(f.endswith('.mp4'),f.startswith('r/scene/') and 1 or f.startswith('r/') and 2 or 0,f.startswith('r/') and not f.endswith('.jpeg'),f)
 open(O+'sw.js','w').write(open(Q+'fonte/sw.js').read().replace('__V__',v).replace('__F__',json.dumps(sorted(F,key=prio))))
 print(n,'risorse,',hd,'in alta qualita, totale %.1f MB, %d file, versione %s'%(T/1e6,len(F),v))

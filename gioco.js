@@ -19885,7 +19885,11 @@ function scenaImg(n){
  const i=new Image();i.src=risorsa('./scene/'+n);
  return SCENA_IMG[n]=new Promise(si=>{i.onload=()=>si(i);i.onerror=()=>{delete SCENA_IMG[n];si(null)}})
 }
-function scenaPronta(ks){return Promise.all(ks.flatMap(k=>[1,2,3].flatMap(s=>['f','b','m'].map(c=>scenaImg(c+'_'+k+s+(c==='m'?'.png':'.webp'))))))}
+// dal menu si scaricano in anticipo i disegni: prima il tuo comandante, poi i possibili avversari
+async function scenaPrima(){
+ const ks=[me.cmd,...MK.filter(k=>k!==me.cmd)];
+ for(const k of ks)for(const s of [1,2,3])await Promise.all(['f_'+k+s+'.webp','b_'+k+s+'.webp','m_'+k+s+'.png'].map(n=>fetch(risorsa('./scene/'+n)).then(r=>r.blob()).catch(()=>{})))
+}
 // Un solo motore per due usi: lati=[{k,lato}] ; tempi=[primo cambio, secondo cambio, fine]
 function scena(tela,lati,tempi,solo){
  const gl=tela.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)return null;
@@ -19936,7 +19940,7 @@ const INGRESSO=[1.65,3.35,6.5];
 function showdown(){
  const w=W,ks=[w.me,1-w.me].map(s=>w.g.pl[s].cmd),el=document.createElement('div');
  el.id='ingresso';
- el.innerHTML='<canvas></canvas>'+ks.map((k,i)=>'<div class="targa '+(i?'foe':'')+'" style="--l:'+AST[k][3]+';--m:'+AST[k][2]+'"><em>'+esc(i?w.foe:me.name||'Tu')+'</em><div></div><span class="kl">'+(w.g.pl[i?1-w.me:w.me].kl||[]).map(q=>kIco(q.i)).join('')+'</span></div>').join('')+'<strong class="vs">VS</strong><div class="luogo">'+esc(ARENAS[w.a].n)+'</div><button class="salta">Salta</button>';
+ el.innerHTML='<canvas></canvas>'+ks.map((k,i)=>'<div class="targa '+(i?'foe':'')+'" style="--l:'+AST[k][3]+';--m:'+AST[k][2]+'"><em>'+esc(i?w.foe:me.name||'Tu')+'</em><div></div><span class="kl">'+(w.g.pl[i?1-w.me:w.me].kl||[]).map(q=>kIco(q.i)).join('')+'</span></div>').join('')+'<strong class="vs">VS</strong><div class="luogo">'+esc(ARENAS[w.a].n)+'</div><div class="carico">I comandanti stanno arrivando…</div><button class="salta">Salta</button>';
  $('app').append(el);
  const s=scena(el.firstChild,ks.map((k,i)=>({k,lato:i?1:-1})),INGRESSO);
  let via=false,t0=0,st=0;
@@ -19949,8 +19953,9 @@ function showdown(){
  function stadio(n){st=n;T.forEach((d,i)=>{d.innerHTML=scenaTarga(ks[i],n);d.parentNode.classList.toggle('re',n===3)});if(n>1){sndB(n===3?'evolve':'stadio',{});if(n===3){sndB('z_'+ks[0],{v:.55,d:.05});el.classList.add('scontro')}}}
  function passo(ora){
   if(via)return;if(W!==w||!live()||w.net&&w.cd<3.32)return fine();
-  if(pronto===false||pronto===null&&ora-attesa>4000)return fine();
-  if(pronto){if(!t0){t0=ora;sndB('stacco');voce(ks[0],0,{s:0,su:1,d:.25})}
+  if(pronto===false||pronto===null&&ora-attesa>9000)return fine();
+  if(!pronto&&ora-attesa>700)el.classList.add('attesa');
+  if(pronto){if(!t0){t0=ora;el.classList.remove('attesa');sndB('stacco');voce(ks[0],0,{s:0,su:1,d:.25})}
    const t=(ora-t0)/1e3;w.buio=t>.3;
    const n=t<INGRESSO[0]?1:t<INGRESSO[1]?2:3;if(n!==st)stadio(n);
    s.disegna(t,ora);if(t>4.05&&!el.classList.contains('vs3')){el.classList.add('vs3');sndB('stacco')}
@@ -20305,7 +20310,7 @@ function boot2(d) {
   home();
   size();
   $("ld").remove();
-  setTimeout(connect,50);
+  setTimeout(connect,50);setTimeout(scenaPrima,300);
 }
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();simpleMode()});
 const hot = window.claude && window.claude.hot;

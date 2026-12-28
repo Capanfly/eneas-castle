@@ -11,6 +11,7 @@ def applica(O):
     s=cambia(s,'const packFaces=',open(Q+'fonte/scena.js',encoding='utf8').read()+'\nconst packFaces=')
     # mentre la scena copre tutto, la battaglia sotto non si disegna
     s=cambia(s,'  if (SW < 40 || SH < 40) return;\n  const K = pick','  if (SW < 40 || SH < 40 || W.buio) return;\n  const K = pick')
+    s=cambia(s,'  setTimeout(connect,50);','  setTimeout(connect,50);setTimeout(scenaPrima,300);')
     # l'avversario non usa mai il tuo stesso comandante
     s=cambia(s,'cm = MK.filter((k) => CMD[k].a <= a);','cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));')
     classi=lambda s,*c:[s:=cambia(s,a,b) for a,b in c][-1]
