@@ -28,6 +28,7 @@ input{-webkit-user-select:text;user-select:text}
 @media(max-width:600px){#menu .mrk h1{display:none}}
 @media(max-height:460px){
  #page .cgd .tc{--w:calc((100vw - var(--sl) - var(--sr) - 92px)/8)!important}
+ #page .cgd .tb{width:calc((100vw - var(--sl) - var(--sr) - 92px)/8);justify-items:center} #page .cgd .tb .back{width:100%!important;padding-top:0!important;aspect-ratio:1/1.395}
  #page .cg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
  #page .cg .cs{padding:8px 4px 6px!important}#page .cg canvas{height:104px!important;width:auto!important;max-width:100%}
 }

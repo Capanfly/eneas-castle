@@ -1,7 +1,7 @@
 # HTML originale -> versione iPhone in cartella sito/
 import re,base64,io,os,json,hashlib,pickle,shutil,sys
 from PIL import Image
-S='/tmp/claude-0/s/005391679232/scratchpad/'; Q=os.path.dirname(os.path.abspath(__file__))+'/'; O=Q+'sito/'
+S='/tmp/claude-0/s/005391679232/scratchpad/'; Q=os.path.dirname(os.path.abspath(__file__))+'/'; O=Q+('prova3d/' if os.environ.get('PROVA') else 'sito/')
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'r')
 h=open('/home/user/castelli3d-cpp/src/gioco.html',encoding='utf8').read()
 best=pickle.load(open(S+'ip/best.pkl','rb')); s0=re.search(r'id="sorgente">(.*?)</script>',h,re.S)[1]
@@ -30,7 +30,7 @@ cambia('if (slow > 30 && qual > 1) {','if (slow > 30 && qual > 1.25) {'); cambia
 cambia('Math.min(VW / (WW + 22), VH / 215)','Math.min((VW - 1.7 * Math.max(parent.TACCA||0, 0)) / (WW + 22), VH / 215)')
 h=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\)',lambda m:'var(--s'+m[1][0]+')',h)
 cambia('"I duelli funzionano solo aprendo il gioco su claude.ai con il tuo account."','"I duelli con gli amici non sono ancora attivi in questa versione."')
-cambia('</head>','<style>'+open(Q+'fonte/iphone.css').read()+open(Q+'fonte/scena.css').read()+'</style></head>')
+cambia('</head>','<style>'+open(Q+'fonte/iphone.css').read()+open(Q+'fonte/scena.css').read()+open(Q+'fonte/castelli.css').read()+(open(Q+'fonte/due.css').read() if not os.environ.get('VECCHIO') else '')+'</style></head>')
 cambia('Avvio troppo lento. Controlla la connessione o apri il gioco in una nuova scheda del browser.','Ci sta mettendo più del solito. Controlla la connessione.')
 # il codice sta in un file suo: il telefono lo compila una volta sola e lo tiene in memoria
 m=re.search(r'<script type="text/plain" id="sorgente">(.*?)</script>',h,re.S); open(O+'gioco.js','w',encoding='utf8').write(open(Q+'fonte/gioco-premium.js',encoding='utf8').read().replace('<h1>Castelli in Fiamme</h1>','<h1>'+NOME+'</h1>'));import aggiunte;aggiunte.applica(O); h=h[:m.start()]+h[m.end():]

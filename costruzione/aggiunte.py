@@ -125,4 +125,8 @@ def applica(O):
     s=cambia(s,'const packFaces=',open(Q+'fonte/classi-menu.js',encoding='utf8').read()+'\nconst packFaces=')
     import campo;s=campo.applica(s,cambia)
     import mondi;s=mondi.applica(s,cambia)
+    import castelli;s=castelli.applica(s,cambia)
+    import mosse;s=mosse.applica(s,cambia)
+    if not os.environ.get('VECCHIO'):
+        import prova3d;s=prova3d.applica(s,cambia)
     open(p,'w',encoding='utf8').write(s)

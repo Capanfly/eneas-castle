@@ -1,0 +1,4 @@
+
+.fight .hb{position:relative}.fight .hb[data-lv]:after{content:attr(data-lv);position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11px;line-height:1;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.fight .hb[data-lv=Drago]{box-shadow:0 0 0 1.5px #ffb040,0 0 12px #ff7a1899}
+.fight #hand{transition:transform .35s ease,opacity .35s}.fight #hand.giu{transform:translateY(105%);opacity:.2;pointer-events:none}
