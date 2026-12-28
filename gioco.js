@@ -178,7 +178,7 @@ const CUT = 26, ready = (S) => S.st > 2 && !S.used, charge = (g, s, n) => {
   n = Math.max(0, n);
   S.pw += n;
   if (S.st < 3) S.z += S.b.evo*(g.trial?2:1)*n / (EVN[S.st - 1] * (g.sd[1 - s].st > S.st ? 2 : 1));
-}, EVN = [2e3, 3900];
+}, EVN = [2800, 5e3];
 function repair(g, S) {
   let n = 5;
   for (let r = 0; r < 9 && n; r++) for (let c = COLS - 1; c >= 0 && n; c--) {
@@ -18332,7 +18332,7 @@ function rolla(el, a, b, pre = "", suona) {
   const t0 = performance.now(), d = Math.min(1100, 350 + Math.abs(b - a) * 6);
   let u = 0;
   const f = (n) => {
-    const q = Math.min(1, (n - t0) / d), z = 1 - (1 - q) * (1 - q);
+    const q = Math.max(0, Math.min(1, (n - t0) / d)), z = 1 - (1 - q) * (1 - q);
     if (!el.isConnected) return;
     el.textContent = pre + nf(a + (b - a) * z);
     if (suona && q < 0.92 && n - u > 85) {
@@ -18435,9 +18435,9 @@ function statH(k, s) {
   return `<div class="box pad scs"><h3>Statistiche${C ? "" : `<small>livello ${c.l}, stadio ${s}</small>`}</h3><div class="srs">${out.join("")}</div>${tag.length ? `<p class="tgs">${tag.map((t) => `<span>${t}</span>`).join("")}</p>` : ""}${nota ? `<p class="dim">${nota}</p>` : ""}</div>`;
 }
 const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), nf = (n) => Math.floor(n).toLocaleString("it-IT");
-const KEY = "castelli.profilo", MAXL = 10, NEED = [0, 0, 2, 4, 8, 14, 24, 40, 60, 90, 130], GOLD = [0, 0, 30, 70, 150, 280, 480, 800, 1300, 2e3, 3e3], CGOLD = [0, 0, 120, 260, 500, 900, 1500, 2400, 3600, 5200, 7500];
+const KEY = "castelli.profilo", MAXL = 10, NEED = [0, 0, 2, 4, 8, 14, 24, 40, 60, 90, 130], GOLD = [0, 0, 40, 90, 190, 350, 600, 1e3, 1600, 2500, 3800], CGOLD = [0, 0, 160, 340, 650, 1200, 2e3, 3100, 4700, 6800, 9800];
 let me, D = null, mode = "home", hold = false;
-const fresh = () => ({ v: 1, name: "", tr: 0, best: 0, g: 100, c: Object.fromEntries(CK.filter((k) => !CARDS[k].a).map((k) => [k, { l: 1, n: 0 }])), deck: CK.filter((k) => !CARDS[k].a), ch: [{ t: 3, s: 1, r: 1 }, null, null, null], cw: {}, cmd: "bruno", cs: 0, cl: 1, st: { w: 0, l: 0, s: 0, d: 0 }, tut: 0, kx: [0, 0, 0], kl: {}, ke: CLASSI.map((l) => l[0][0]), at: 0, vm: 7, vs: 9, vv: 10 });
+const fresh = () => ({ v: 1, name: "", tr: 0, best: 0, g: 100, c: Object.fromEntries(CK.filter((k) => !CARDS[k].a).map((k) => [k, { l: 1, n: 0 }])), deck: CK.filter((k) => !CARDS[k].a), ch: [{ t: 1, s: 1, r: 1 }, null, null, null], cw: {}, cmd: "bruno", cs: 0, cl: 1, st: { w: 0, l: 0, s: 0, d: 0 }, tut: 0, kx: [0, 0, 0], kl: {}, ke: CLASSI.map((l) => l[0][0]), at: 0, vm: 7, vs: 9, vv: 10 });
 const int = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v) || 0));
 function fix(m) {
   if (!m || typeof m !== "object" || m.v !== 1 || !m.c) return null;
@@ -18452,7 +18452,7 @@ function fix(m) {
   }
   o.sto=m.sto?1:0;
   kFix(m, o);
-  o.mf=Math.max(-1.3,Math.min(1.1,+m.mf||0));o.av=Array.isArray(m.av)?m.av.filter(x=>typeof x==="string").slice(0,14):[];
+  o.mf=Math.max(-1.3,Math.min(2.6,+m.mf||0));o.av=Array.isArray(m.av)?m.av.filter(x=>typeof x==="string").slice(0,14):[];
   o.stars=Object.fromEntries(MK.map(k=>[k,int(m.stars?.[k],0,3)]));o.best = Math.max(o.best, o.tr);
   const dk = Array.isArray(m.deck) ? [...new Set(m.deck)].filter((k) => o.c[k]) : [];
   if (dk.length === 8) o.deck = dk;
@@ -18647,7 +18647,7 @@ function vsBot(train) {
   const a = arenaOf(me.tr), first = !train && !me.st.w && me.tr < 30, lv = Math.min(MAXL, 1 + me.tr / 170), pool = CK.filter((k) => CARDS[k].a <= a), bias = me.st.s < -1 ? -0.8 : 0, L = () => int(lv + bias + Math.random(), 1, MAXL), deck2 = first ? me.deck.slice() : mix(pool).slice(0, 8);
   if (!deck2.some((k) => CARDS[k].shot)) deck2[0] = "palla";
   const cs = CASTLE.map((c, i) => i).filter((i) => CASTLE[i].a <= a), cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));
-  begin({ pl: [mine(), { kl: first ? null : kBot(), deck: deck2, ...((v) => ({ lv: v, ev: v.map((l) => l > 6 ? 3 : l > 3 ? 2 : 1), ce: lv > 7 ? 3 : lv > 4 ? 2 : 1 }))(deck2.map(L)), cmd: cm[rnd(cm.length)], cs: first ? 0 : cs[rnd(cs.length)], cl: L() }], seed: rnd(2e9), me: 0, a, foe: first ? "Recluta Paglia" : NAMES[rnd(NAMES.length)], sk: first ? 0.04 : Math.max(0.08, Math.min(1, 0.2 + me.tr / 1100 + bias * 0.2)), first, train });
+  begin({ pl: [mine(), { kl: first ? null : kBot(), deck: deck2, ...((v) => ({ lv: v, ev: v.map((l) => l > 8 ? 3 : l > 4 ? 2 : 1), ce: lv > 8 ? 3 : lv > 5 ? 2 : 1 }))(deck2.map(L)), cmd: cm[rnd(cm.length)], cs: first ? 0 : cs[rnd(cs.length)], cl: L() }], seed: rnd(2e9), me: 0, a, foe: first ? "Recluta Paglia" : NAMES[rnd(NAMES.length)], sk: first ? 0.04 : Math.max(0.08, Math.min(1, 0.2 + me.tr / 1100 + bias * 0.2)), first, train });
 }
 function begin(o) {
   closeD();
@@ -18898,15 +18898,15 @@ function finish() {
     me.st.s = Math.min(-1, me.st.s - 1);
   }
   if (win && w.net) me.st.d++;
-  const top5 = win && hp > 0.75, ser = win && me.st.s % 3 === 0, gold = Math.round((win ? 20 : 8) * (1 + arenaOf(me.tr) * 0.4) * (w.net ? 1 : bonus(kMie()).oro));
+  const top5 = win && hp > 0.75, ser = win && me.st.s % 3 === 0, gold = Math.round((win ? 25 : 8) * (1 + arenaOf(me.tr) * 0.4) * (w.net ? 1 : bonus(kMie()).oro));
   let got = -1, full = false, evo = [];
   me.g += gold;
   if (win) {
-    evo = me.deck.filter((k) => !canEvo(k));
+    evo = me.deck.filter((k) => !evOk(k));
     for (const k of me.deck) me.c[k].w = (me.c[k].w || 0) + 1;
     const cw = me.cw[me.cmd] = me.cw[me.cmd] || { w: 0, e: 1 };
     cw.w++;
-    evo = [...evo.filter(canEvo), ...cw.e < 3 && cw.w === EVO[cw.e + 1].cw ? [me.cmd] : []];
+    evo = [...evo.filter(evOk), ...cw.e < 3 && cw.w === EVO[cw.e + 1].cw ? [me.cmd] : []];
     for (const c of me.ch) if (c && c.s > 1 && !c.r) c.s -= 6e5;
     got = me.st.w === 1 ? 0 : drawBox(ser ? 2 : top5 ? 1 : 0);
     const f = me.ch.indexOf(null);
@@ -18934,11 +18934,11 @@ function finish() {
   dlg(`<h2 class="ct ${win ? "y" : ""}">${tie ? "Pareggio" : win ? "Vittoria!" : "Sconfitta"}</h2><p class="ct">${g.quit ? win ? `${esc(w.foe)} si \xE8 arreso.` : "Ti sei arreso." : win ? `Hai abbattuto ${esc(w.foe)}.` : tie ? "I castelli hanno resistito entrambi." : `${esc(w.foe)} ha avuto la meglio.`} ${dt ? `<b class="y">${dt > 0 ? "+" : ""}${dt} trofei</b>` : ""}</p>${nws}${win ? full ? `<div class="box pad ct"><b class="y">I 4 posti per le buste sono pieni.</b><br>Apri una busta per trovarne altre.</div>` : `<div class="gain box"><canvas data-ch="${got}" data-o="0"></canvas><div><h3>${BOX[got].n}</h3><p class="dim">${ser ? "Tre vittorie di fila! " : top5 ? "Castello quasi intatto! " : ""}Si apre in ${durT(BOX[got].m * 60)}.</p></div></div>` : ""}<p class="ct"><b class="y"><span id="gW">+0</span> monete</b>${win ? ". Le 8 carte del mazzo hanno guadagnato una vittoria" : ""}</p>${win ? `<div class="wk">${me.deck.map((k) => {
     const c = me.c[k], E = EVO[(c.e || 1) + 1];
     return `<div class="${evo.includes(k) ? "ev" : ""}"><img alt="" data-art="${k}|${c.e || 1}"><small>${E ? Math.min(c.w, E.w) + "/" + E.w : "Max"}</small></div>`;
-  }).join("")}</div>` : ""}${evo.length ? `<p class="ct"><b class="gr">Pronta a evolversi: ${evo.map((k) => esc(nmOf(k))).join(", ")}!</b></p>` : ""}<div class="row ct"><button class="go" data-a="${w.net ? "back" : "again"}">${w.net ? "Torna al menu" : "Ancora!"}</button>${w.net ? "" : '<button data-a="back">Menu</button>'}<button data-a="backdeck">Carte${AK.some(canEvo) || me.deck.some(canUp) ? ' <b class="dot">!</b>' : ""}</button></div>`);
+  }).join("")}</div>` : ""}${evo.length ? `<p class="ct"><b class="gr">Pronta a evolversi: ${evo.map((k) => esc(nmOf(k)) + " (" + nf(evCosto(k)) + " monete)").join(", ")}!</b></p>` : ""}<div class="row ct"><button class="go" data-a="${w.net ? "back" : "again"}">${w.net ? "Torna al menu" : "Ancora!"}</button>${w.net ? "" : '<button data-a="back">Menu</button>'}<button data-a="backdeck">Carte${AK.some(canEvo) || me.deck.some(canUp) ? ' <b class="dot">!</b>' : ""}</button></div>`);
 }
 let swap = null, VC = null;
-const EVO = [0, 0, { l: 3, w: 5, cw: 8 }, { l: 6, w: 20, cw: 30 }], cmE = (k) => me.cw[k] && me.cw[k].e || 1, ownC = (k) => CMD[k] ? CMD[k].a <= top_() : !!me.c[k], stg = (k) => !ownC(k) ? 0 : CMD[k] ? cmE(k) : me.c[k].e || 1, nmOf = (k, s) => TC[k].s[(s || stg(k) || 1) - 1];
-const canEvo = (k) => {
+const EVO = [0, 0, { l: 4, w: 12, cw: 15, g: [400, 600, 900, 1300], cg: 1e3 }, { l: 7, w: 40, cw: 50, g: [3e3, 4e3, 5500, 7e3], cg: 6e3 }], evCosto = (k) => { const E = EVO[stg(k) + 1]; return E ? CMD[k] ? E.cg : E.g[TC[k].q] : 0; }, cmE = (k) => me.cw[k] && me.cw[k].e || 1, ownC = (k) => CMD[k] ? CMD[k].a <= top_() : !!me.c[k], stg = (k) => !ownC(k) ? 0 : CMD[k] ? cmE(k) : me.c[k].e || 1, nmOf = (k, s) => TC[k].s[(s || stg(k) || 1) - 1];
+const canEvo = (k) => evOk(k) && me.g >= evCosto(k), evOk = (k) => {
   const s = stg(k);
   if (!s || s > 2) return false;
   const E = EVO[s + 1];
@@ -18972,7 +18972,7 @@ function view(k, s, su) {
   s = s || cur;
   VC = { k, s };
   const E = EVO[cur + 1], w = C ? me.cw[k] && me.cw[k].w || 0 : c.w || 0, L = C ? 0 : c.l + 1, inn = me.deck.includes(k), row = (n, a, b) => `<div class="pg"><span>${n}</span><b class="${a >= b ? "gr" : ""}">${Math.min(a, b)}/${b}</b><span class="bar"><i style="width:${Math.min(100, a / b * 100)}%"></i></span></div>`;
-  dlg(`<div class="vw"><div class="stage c3" id="stg"></div><div class="vi"><div class="hd"><h2>${s > cur ? "Da sbloccare" : esc(T.s[s - 1])}</h2><button data-a="shut">Chiudi</button></div><div class="row sts">${[1, 2, 3].map((n) => `<button data-a="stg" data-s="${n}" aria-pressed="${n === s}">${n > cur ? "&#128274; " : ""}Stadio ${n}</button>`).join("")}</div><button class="atlasBtn inmano" data-a="inmano">Prendila in mano</button><button class="atlasBtn" data-a="museum" data-k="${k}" data-s="${s}">Illustrazione a tutto schermo</button><button class="atlasBtn" data-a="story" data-k="${k}">Confronta le evoluzioni</button>${CMD[k]&&s===3?'<button class="watch3" data-a="film3" data-k="'+k+'">▶ Film dello stadio III</button>':''}<p class="lore">«${esc(T.f)}»</p>${statH(k, s)}${E ? `<div class="box pad"><h3>Verso ${esc(T.s[cur])}</h3>${row("Vittorie con questa carta", w, C ? E.cw : E.w)}${C ? "" : row("Livello della carta", c.l, E.l)}<p class="dim">${C ? "Evolvere il comandante cambia il suo aspetto." : "L'evoluzione d\xE0 un livello di forza in pi\xF9."}</p>${canEvo(k) ? '<button class="go evb" data-a="evo">Evolvi!</button>' : ""}</div>` : '<div class="box pad"><h3 class="y">Evoluzione completa</h3></div>'}${C ? "" : `<div class="box pad"><h3>Livello ${c.l}</h3>${c.l < MAXL ? row("Copie dalle buste", c.n, NEED[L]) + `<button class="ok" data-a="cup" ${canUp(k) ? "" : "disabled"}>Migliora: ${nf(GOLD[L])} monete</button><p class="dim">Hai <b class="y" id="gV">${nf(me.g)}</b> monete</p>` : '<p class="y">Livello massimo</p>'}</div>`}${C ? me.cmd === k ? '<p class="y">Guida il tuo castello</p>' : '<button class="go" data-a="lead">Mettilo al comando</button>' : inn ? '<p class="dim">\xC8 nel tuo mazzo</p>' : '<button class="go" data-a="use">Metti nel mazzo</button>'}</div></div>`);
+  dlg(`<div class="vw"><div class="stage c3" id="stg"></div><div class="vi"><div class="hd"><h2>${s > cur ? "Da sbloccare" : esc(T.s[s - 1])}</h2><button data-a="shut">Chiudi</button></div><div class="row sts">${[1, 2, 3].map((n) => `<button data-a="stg" data-s="${n}" aria-pressed="${n === s}">${n > cur ? "&#128274; " : ""}Stadio ${n}</button>`).join("")}</div><button class="atlasBtn inmano" data-a="inmano">Prendila in mano</button><button class="atlasBtn" data-a="museum" data-k="${k}" data-s="${s}">Illustrazione a tutto schermo</button><button class="atlasBtn" data-a="story" data-k="${k}">Confronta le evoluzioni</button>${CMD[k]&&s===3?'<button class="watch3" data-a="film3" data-k="'+k+'">▶ Film dello stadio III</button>':''}<p class="lore">«${esc(T.f)}»</p>${statH(k, s)}${E ? `<div class="box pad"><h3>Verso ${esc(T.s[cur])}</h3>${row("Vittorie con questa carta", w, C ? E.cw : E.w)}${C ? "" : row("Livello della carta", c.l, E.l)}<p class="dim">${C ? "Evolvere il comandante cambia il suo aspetto." : "L'evoluzione d\xE0 un livello di forza in pi\xF9."}</p>${row("Monete", me.g, evCosto(k))}<button class="go evb" data-a="evo" ${canEvo(k) ? "" : "disabled"}>Evolvi: ${nf(evCosto(k))} monete</button></div>` : '<div class="box pad"><h3 class="y">Evoluzione completa</h3></div>'}${C ? "" : `<div class="box pad"><h3>Livello ${c.l}</h3>${c.l < MAXL ? row("Copie dalle buste", c.n, NEED[L]) + `<button class="ok" data-a="cup" ${canUp(k) ? "" : "disabled"}>Migliora: ${nf(GOLD[L])} monete</button><p class="dim">Hai <b class="y" id="gV">${nf(me.g)}</b> monete</p>` : '<p class="y">Livello massimo</p>'}</div>`}${C ? me.cmd === k ? '<p class="y">Guida il tuo castello</p>' : '<button class="go" data-a="lead">Mettilo al comando</button>' : inn ? '<p class="dim">\xC8 nel tuo mazzo</p>' : '<button class="go" data-a="use">Metti nel mazzo</button>'}</div></div>`);
   $("ov").className = "vo";
   cartaIn($("stg"),{k,s,foil:!!(c&&c.h),buio:s>cur,alza:.84,max:1.2,grande:()=>ACT.inmano()});
   if (su) {
@@ -19014,6 +19014,7 @@ function evolve() {
   const k = VC.k;
   if (!canEvo(k)) return;
   const s = stg(k) + 1;
+  me.g -= evCosto(k);
   if (CMD[k]) me.cw[k].e = s;
   else me.c[k].e = s;
   save();
@@ -19425,8 +19426,8 @@ const GU_P=[
  ()=>guB('Trofei e arene','Una vittoria vale 30 trofei. Una sconfitta ne toglie al massimo 20. Ogni arena nuova sblocca carte, comandanti o castelli.')
   +guB('Buste','Ogni vittoria ti dà una busta, se hai un posto libero. Tempi di apertura: '+BOX.map(b=>b.n.replace('Busta ','')+' '+(b.m<60?b.m+' minuti':b.m/60===1?'1 ora':b.m/60+' ore')).join(', ')+'. Ogni vittoria toglie 10 minuti a quella che si sta aprendo. Per aprirla trascina il dito lungo il bordo in alto. Ogni carta la giri come vuoi: trascinala, ingrandiscila con due dita, raddrizzala con due tocchi.')
   +guB('Livello delle carte','Nelle buste trovi copie delle carte. Con abbastanza copie e monete la carta sale di livello: ogni livello vale il 10% in più. Il massimo è '+MAXL+'.')
-  +guB('Evolvere le carte','Ogni carta ha 3 stadi. Per lo stadio 2 servono il livello '+EVO[2].l+' e '+EVO[2].w+' vittorie con quella carta nel mazzo. Per lo stadio 3 servono il livello '+EVO[3].l+' e '+EVO[3].w+' vittorie.')
-  +guB('Evolvere i comandanti','Conta quante volte vinci con lui: '+EVO[2].cw+' vittorie per lo stadio 2, '+EVO[3].cw+' per lo stadio 3. Cambia il suo aspetto. In battaglia parte sempre dallo stadio 1.')
+  +guB('Evolvere le carte','Ogni carta ha 3 stadi. Per lo stadio 2 servono il livello '+EVO[2].l+', '+EVO[2].w+' vittorie con quella carta nel mazzo e da '+nf(EVO[2].g[0])+' a '+nf(EVO[2].g[3])+' monete. Per lo stadio 3 servono il livello '+EVO[3].l+', '+EVO[3].w+' vittorie e da '+nf(EVO[3].g[0])+' a '+nf(EVO[3].g[3])+' monete. Più la carta è rara, più costa.')
+  +guB('Evolvere i comandanti','Conta quante volte vinci con lui: '+EVO[2].cw+' vittorie e '+nf(EVO[2].cg)+' monete per lo stadio 2, '+EVO[3].cw+' vittorie e '+nf(EVO[3].cg)+' monete per lo stadio 3. Cambia il suo aspetto. In battaglia parte sempre dallo stadio 1.')
   +guB('Classi','Sono 30, divise in Attacco, Difesa e Castello. Ne tieni attiva una per tipo e ognuna dà un vantaggio fisso. Guadagni punti a ogni battaglia: '+SETTORI.map(S=>'<b>'+S.n+'</b>, '+S.come[0].toLowerCase()+S.come.slice(1,-1)).join('; ')+'.')
   +guB('Allenamento e Prove','In allenamento non vinci e non perdi nulla. Le Prove dei Cinque durano 90 secondi e ti fanno provare ogni comandante, con 3 stelle da vincere.')];
 function guidaD(i){i=int(i,0,GU_T.length-1);dlg('<div class="guida">'+head('Guida')+'<div class="row ktab" style="--k:#ffd36e">'+GU_T.map((n,j)=>'<button data-a="help" data-g="'+j+'" aria-pressed="'+(i===j)+'">'+n+'</button>').join('')+'</div>'+GU_P[i]()+'</div>');$('dlg').scrollTop=0}
@@ -20452,11 +20453,11 @@ const CE_N='luca marti giuly ale fede samu nico kevin sofi dani gabri mirko teo 
 const ceP=l=>l[rnd(l.length)],ceM=s=>s[0].toUpperCase()+s.slice(1);
 function ceNome(){let n='';for(let i=0;i<20;i++){const a=ceP(CE_N),c=ceP(CE_C),p=ceP(CE_P),z=String(rnd(90)+10);n=ceP([()=>a+z,()=>ceM(a)+'_'+z,()=>ceM(p)+ceM(a),()=>ceM(c)+z,()=>a+'.'+c,()=>'x'+ceM(a)+'x',()=>ceM(c)+ceM(a),()=>a.toUpperCase()+z.slice(1),()=>ceM(a),()=>p+'_'+c,()=>ceM(c)+'Rosso',()=>a+a.at(-1)+a.at(-1)])();if(n.length<15&&n!==me.name&&!(me.av||[]).includes(n))break}return n}
 // la forma: sale vincendo e scende perdendo, cosi' le sfide restano aperte senza regalare ne' rubare vittorie
-function ceForma(w,win,tie,hp){if(!w.finto||tie)return;me.mf=Math.max(-1.3,Math.min(1.1,(me.mf||0)+(win?.16+(hp>.7?.12:0):-.24)))}
+function ceForma(w,win,tie,hp){if(!w.finto||tie)return;me.mf=Math.max(-1.3,Math.min(2.6,(me.mf||0)+(win?.2+(hp>.7?.14:0):-.26)))}
 function ceAvversario(){
  const a=arenaOf(me.tr),io=mine(),media=(io.lv.reduce((x,y)=>x+y,0)/8*2+me.cl)/3,tl=Math.min(MAXL,1+me.tr/170),caso=(Math.random()+Math.random()-1)*.75,lv=media*.7+tl*.3+(me.mf||0)*.75+caso;
  const pool=CK.filter(k=>CARDS[k].a<=a),deck=mix(pool).slice(0,8);if(!deck.some(k=>CARDS[k].shot))deck[0]='palla';const L=()=>int(lv+Math.random(),1,MAXL),lvs=deck.map(L),cs=CASTLE.map((c,i)=>i).filter(i=>CASTLE[i].a<=a),cm=(l=>l.length?l:[me.cmd==='bruno'?'vela':'bruno'])(MK.filter(k=>CMD[k].a<=a&&k!==me.cmd));
- return{nome:ceNome(),tr:Math.max(0,Math.round(me.tr+(lv-media)*28+(Math.random()-.5)*44)),a,pl:{kl:kBot(),deck,lv:lvs,ev:lvs.map(l=>l>6?3:l>3?2:1),ce:lv>7?3:lv>4?2:1,cmd:cm[rnd(cm.length)],cs:cs[rnd(cs.length)],cl:L()},sk:Math.max(.15,Math.min(.95,.34+me.tr/1500+(me.mf||0)*.14+(Math.random()-.5)*.24))}
+ return{nome:ceNome(),tr:Math.max(0,Math.round(me.tr+(lv-media)*28+(Math.random()-.5)*44)),a,pl:{kl:kBot(),deck,lv:lvs,ev:lvs.map(l=>l>8?3:l>4?2:1),ce:lv>8?3:lv>5?2:1,cmd:cm[rnd(cm.length)],cs:cs[rnd(cs.length)],cl:L()},sk:Math.max(.15,Math.min(.95,.48+me.tr/1800+(me.mf||0)*.14+(Math.random()-.5)*.24))}
 }
 let CERCO=0;
 function cerca(){

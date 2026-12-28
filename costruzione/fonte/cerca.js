@@ -3,11 +3,11 @@ const CE_N='luca marti giuly ale fede samu nico kevin sofi dani gabri mirko teo 
 const ceP=l=>l[rnd(l.length)],ceM=s=>s[0].toUpperCase()+s.slice(1);
 function ceNome(){let n='';for(let i=0;i<20;i++){const a=ceP(CE_N),c=ceP(CE_C),p=ceP(CE_P),z=String(rnd(90)+10);n=ceP([()=>a+z,()=>ceM(a)+'_'+z,()=>ceM(p)+ceM(a),()=>ceM(c)+z,()=>a+'.'+c,()=>'x'+ceM(a)+'x',()=>ceM(c)+ceM(a),()=>a.toUpperCase()+z.slice(1),()=>ceM(a),()=>p+'_'+c,()=>ceM(c)+'Rosso',()=>a+a.at(-1)+a.at(-1)])();if(n.length<15&&n!==me.name&&!(me.av||[]).includes(n))break}return n}
 // la forma: sale vincendo e scende perdendo, cosi' le sfide restano aperte senza regalare ne' rubare vittorie
-function ceForma(w,win,tie,hp){if(!w.finto||tie)return;me.mf=Math.max(-1.3,Math.min(1.1,(me.mf||0)+(win?.16+(hp>.7?.12:0):-.24)))}
+function ceForma(w,win,tie,hp){if(!w.finto||tie)return;me.mf=Math.max(-1.3,Math.min(2.6,(me.mf||0)+(win?.2+(hp>.7?.14:0):-.26)))}
 function ceAvversario(){
  const a=arenaOf(me.tr),io=mine(),media=(io.lv.reduce((x,y)=>x+y,0)/8*2+me.cl)/3,tl=Math.min(MAXL,1+me.tr/170),caso=(Math.random()+Math.random()-1)*.75,lv=media*.7+tl*.3+(me.mf||0)*.75+caso;
  const pool=CK.filter(k=>CARDS[k].a<=a),deck=mix(pool).slice(0,8);if(!deck.some(k=>CARDS[k].shot))deck[0]='palla';const L=()=>int(lv+Math.random(),1,MAXL),lvs=deck.map(L),cs=CASTLE.map((c,i)=>i).filter(i=>CASTLE[i].a<=a),cm=(l=>l.length?l:[me.cmd==='bruno'?'vela':'bruno'])(MK.filter(k=>CMD[k].a<=a&&k!==me.cmd));
- return{nome:ceNome(),tr:Math.max(0,Math.round(me.tr+(lv-media)*28+(Math.random()-.5)*44)),a,pl:{kl:kBot(),deck,lv:lvs,ev:lvs.map(l=>l>6?3:l>3?2:1),ce:lv>7?3:lv>4?2:1,cmd:cm[rnd(cm.length)],cs:cs[rnd(cs.length)],cl:L()},sk:Math.max(.15,Math.min(.95,.34+me.tr/1500+(me.mf||0)*.14+(Math.random()-.5)*.24))}
+ return{nome:ceNome(),tr:Math.max(0,Math.round(me.tr+(lv-media)*28+(Math.random()-.5)*44)),a,pl:{kl:kBot(),deck,lv:lvs,ev:lvs.map(l=>l>8?3:l>4?2:1),ce:lv>8?3:lv>5?2:1,cmd:cm[rnd(cm.length)],cs:cs[rnd(cs.length)],cl:L()},sk:Math.max(.15,Math.min(.95,.48+me.tr/1800+(me.mf||0)*.14+(Math.random()-.5)*.24))}
 }
 let CERCO=0;
 function cerca(){
