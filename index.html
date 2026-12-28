@@ -51,6 +51,10 @@ async function avvia(){if(partito)return;partito=true;$('gioca').hidden=$('come'
  const t0=Date.now(),t=setInterval(()=>{let d=null;try{d=G.contentDocument}catch{}const fatto=d&&d.getElementById('app')&&!d.getElementById('ld');q+=(96-q)*.06;bar.style.width=q+'%';
   if(fatto){clearInterval(t);bar.style.width='100%';misura();setTimeout(()=>{$('p').classList.add('via');setTimeout(()=>$('p').remove(),500)},250);sveglio();try{navigator.storage.persist()}catch{}if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>setTimeout(()=>r.active&&r.active.postMessage('tutto'),4000))}
   else if(Date.now()-t0>45000){clearInterval(t);$('n').textContent='Il gioco non è partito. Chiudi e riapri.'}},120)}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// quando esce una versione nuova il gioco si aggiorna da solo, ma mai a meta' battaglia
+if('serviceWorker'in navigator){const avevo=!!navigator.serviceWorker.controller;let nuova=false;
+ const cambia=()=>{if(!nuova)return;let lotta=true;try{lotta=document.querySelector('iframe').contentDocument;lotta=lotta.body.className==='fight'||lotta.getElementById('ov')?.hidden===false||!!lotta.getElementById('cinema')}catch{lotta=false}if(!lotta){nuova=false;location.reload()}};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(avevo){nuova=true;cambia()}});setInterval(cambia,3000);
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const cerca=()=>document.hidden||r.update().catch(()=>{});document.addEventListener('visibilitychange',cerca);setInterval(cerca,6e5)}).catch(()=>{})}
 $('gioca').onclick=avvia;if(app)avvia();else{$('gioca').hidden=false;$('come').hidden=!ios}misura()})()
 </script></body></html>

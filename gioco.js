@@ -16800,7 +16800,7 @@ function impatto(F, k) {
 }
 function intervalli(g) {
   if (!live() || g.win > -2) return;
-  if(!W.vs){W.vs=1;if(W.cd>3.32&&!quietFilm())showdown()}
+  if(!W.vs){W.vs=1;if(W.cd>3.32)showdown()}
 }
 let CRT_ = null;
 const CAC = document.createElement("canvas");
@@ -19890,11 +19890,26 @@ async function scenaPrima(){
  const ks=[me.cmd,...MK.filter(k=>k!==me.cmd)];
  for(const k of ks)for(const s of [1,2,3])await Promise.all(['f_'+k+s+'.webp','b_'+k+s+'.webp','m_'+k+s+'.png'].map(n=>fetch(risorsa('./scene/'+n)).then(r=>r.blob()).catch(()=>{})))
 }
+// riserva senza motore grafico: stessa regia, disegnata in modo piu' semplice
+function scenaPiana(tela,lati,tempi,solo){
+ const t2=tela.cloneNode();tela.replaceWith(t2);const x=t2.getContext('2d');if(!x)return null;const I={},E=easeTime;
+ return {async carica(){for(const {k} of lati)for(const s of [1,2,3])if(!(I[k+s]=await scenaImg('f_'+k+s+'.webp')))return false;return true},
+ disegna(t){const q=Math.min(1.5,devicePixelRatio||1),w=t2.width=Math.round(t2.clientWidth*q),h=t2.height=Math.round(t2.clientHeight*q),[t1,t2_,fine]=tempi;
+  for(const {k,lato} of lati){x.save();if(!solo){x.beginPath();const a=w/2+h*.15,b=w/2-h*.15,e=lato<0?0:w;x.moveTo(e,0);x.lineTo(a,0);x.lineTo(b,h);x.lineTo(e,h);x.clip()}
+   const n=t<t1?1:t<t2_?2:3,da=n===1?0:n===2?t1:t2_,cx=solo?w*.66:w*(.5+lato*.25);
+   const figura=(s,al)=>{const i=I[k+s];if(!i||al<=0)return;const V=SCENA_V[k][s-1],r=i.naturalHeight/i.naturalWidth,L=(solo?Math.max(w*.75,h/r):Math.max(w*.62,h*1.05/r))*(1+.06*E((t-da)/3)),H=L*r,y=Math.min(0,Math.max(h-H,h*.42-V[1]*H)),sp=lato<0&&!solo;x.globalAlpha=al;x.save();x.translate(cx,0);if(sp)x.scale(-1,1);const lx=solo?-L*.5:Math.max(w*.27-L,Math.min(-w*.27,-V[0]*L));x.drawImage(i,lx,y,L,H);x.restore();x.globalAlpha=1};
+   figura(n-1,1);figura(n,n===1?1:E((t-da)/.5));
+   const [,D,M,C]=AST[k],R=h*(.5+.25*n),g=x.createRadialGradient(cx,h*.5,R*.25,cx,h*.5,R);g.addColorStop(0,M+'00');g.addColorStop(.7,M+'55');g.addColorStop(1,D+'00');x.globalCompositeOperation='screen';x.globalAlpha=.25*n*(.85+.15*Math.sin(t*5));x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.fillStyle=C;for(let i=0;i<14*n;i++){const u=(i*.618+t*(.10+.05*(i%4)))%1;x.globalAlpha=(1-u)*.8;x.beginPath();x.arc(cx+Math.sin(i*7.3+t)*w*.26,h*(1.02-u),(1+i%3)*q,0,7);x.fill()}
+   x.globalCompositeOperation='source-over';const f=n>1?Math.exp(-(t-da)*6)*(quietFilm()?.2:.8):0;if(f>.01){x.globalAlpha=f;x.fillStyle=C;x.fillRect(0,0,w,h)}x.restore()}
+  if(!solo){x.lineWidth=5*q;x.strokeStyle='#fff3cf';x.beginPath();x.moveTo(w/2+h*.15,0);x.lineTo(w/2-h*.15,h);x.stroke()}
+ },chiudi(){}}
+}
 // Un solo motore per due usi: lati=[{k,lato}] ; tempi=[primo cambio, secondo cambio, fine]
 function scena(tela,lati,tempi,solo){
- const gl=tela.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)return null;
+ const gl=tela.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)return scenaPiana(tela,lati,tempi,solo);let riserva=null;const calma=quietFilm();
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
- let P;try{P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,SCENA_VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,SCENA_FS));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P))}catch(e){console.warn(e);return null}
+ let P;try{P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,SCENA_VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,SCENA_FS));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P))}catch(e){console.warn(e);return scenaPiana(tela,lati,tempi,solo)}
  gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
  const loc={},u=n=>loc[n]??=gl.getUniformLocation(P,n);
  const tex=(src,rip)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,rip?gl.REPEAT:gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,rip?gl.REPEAT:gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -19906,7 +19921,7 @@ function scena(tela,lati,tempi,solo){
  async function carica(){for(const {k} of lati)for(const s of [1,2,3]){if(T[k+s])continue;const l=await Promise.all(['f','b','m'].map(c=>scenaImg(c+'_'+k+s+(c==='m'?'.png':'.webp'))));if(!vivo||l.some(i=>!i))return false;T[k+s]=[...l.map(i=>tex(i)),l[0].naturalHeight/l[0].naturalWidth]}return true}
  const E=easeTime,U=unitTime;
  function disegna(t,vero){
-  if(!vivo||gl.isContextLost())return;
+  if(!vivo)return;if(gl.isContextLost()&&!riserva){riserva=scenaPiana(tela,lati,tempi,solo);riserva?.carica()}if(riserva)return riserva.disegna(t);
   if(prima&&vero){const d=vero-prima;lenti=d>24&&d<200?lenti+1:Math.max(0,lenti-.5);if(lenti>14&&q>.62){q*=.8;lenti=0}}prima=vero;
   const r=tela.getBoundingClientRect(),W0=tela.clientWidth||r.width,H0=tela.clientHeight||r.height,w=Math.round(W0*q),h=Math.round(H0*q);if(tela.width!==w||tela.height!==h){tela.width=w;tela.height=h}
   gl.viewport(0,0,w,h);const asp=w/h,[t1,t2,fine]=tempi;
@@ -19917,9 +19932,9 @@ function scena(tela,lati,tempi,solo){
    const a=t<t1+.7?1:2,TA=T[k+a],TB=T[k+(a+1)],mx=a===1?U((t-t1)/.62):U((t-t2)/.75);
    const car=E((t-(t1-.75))/.7)*(1-E((t-t1)/.15))+E((t-(t2-.95))/.9)*(1-E((t-t2)/.15));
    const au=.16+.10*Math.sin(t*2.1+i)+.32*E((t-t1)/.4)+.85*E((t-t2)/.35)+.35*Math.exp(-Math.max(0,t-t2)*1.6)*(t>t2?1:0)+.25*car;
-   const fl=Math.max(t>t1?Math.exp(-(t-t1)*7)*.85:0,t>t2?Math.exp(-(t-t2)*4.6):0,t<.4?.6*Math.exp(-t*9):0);
-   const ring=t>t2?U((t-t2)/1.15):t>t1?U((t-t1)/.85):0;
-   const scossa=(t>t2?Math.exp(-(t-t2)*3.2)*.020:t>t1?Math.exp(-(t-t1)*5)*.011:0)+car*.0035,sx=scossa*Math.sin(t*71+i),sy=scossa*Math.cos(t*83);
+   const fl=Math.max(t>t1?Math.exp(-(t-t1)*7)*.85:0,t>t2?Math.exp(-(t-t2)*4.6):0,t<.4?.6*Math.exp(-t*9):0)*(calma?.22:1);
+   const ring=calma?0:t>t2?U((t-t2)/1.15):t>t1?U((t-t1)/.85):0;
+   const scossa=calma?0:(t>t2?Math.exp(-(t-t2)*3.2)*.020:t>t1?Math.exp(-(t-t1)*5)*.011:0)+car*.0035,sx=scossa*Math.sin(t*71+i),sy=scossa*Math.cos(t*83);
    const entra=solo?0:(1-E(t/.42))*lato*.9;
    const cx=solo?asp*(solo.x??.62):asp*(.5+lato*.262),cy=solo?.42:.43;
    const posa=(s,t0)=>{const T0=T[k+s],V=SCENA_V[k][s-1],ar=T0[3],lar=(solo?Math.min(asp*.62,(s===3?1.42:1.28)/ar*1.28):asp*.60)*(1.10+.045*E((t-t0)/3))*(SCENA_Z[k+s]||1);const spec=lato<0&&!solo?-1:1;
@@ -19953,7 +19968,7 @@ function showdown(){
  function stadio(n){st=n;T.forEach((d,i)=>{d.innerHTML=scenaTarga(ks[i],n);d.parentNode.classList.toggle('re',n===3)});if(n>1){sndB(n===3?'evolve':'stadio',{});if(n===3){sndB('z_'+ks[0],{v:.55,d:.05});el.classList.add('scontro')}}}
  function passo(ora){
   if(via)return;if(W!==w||!live()||w.net&&w.cd<3.32)return fine();
-  if(pronto===false||pronto===null&&ora-attesa>9000)return fine();
+  if(pronto===false||pronto===null&&ora-attesa>15000)return fine();
   if(!pronto&&ora-attesa>700)el.classList.add('attesa');
   if(pronto){if(!t0){t0=ora;el.classList.remove('attesa');sndB('stacco');voce(ks[0],0,{s:0,su:1,d:.25})}
    const t=(ora-t0)/1e3;w.buio=t>.3;
