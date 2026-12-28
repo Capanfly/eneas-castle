@@ -28,10 +28,10 @@ def applica(s,cambia):
     s=cambia(s,'  R3.shadowMap.type = T3.PCFSoftShadowMap;','  R3.shadowMap.type = lightStart ? T3.PCFShadowMap : T3.PCFSoftShadowMap;')
     # si consegnano solo i pezzi usati, non tutta la riserva
     s=cambia(s,'const done = (m) => {\n','const done = (m) => {\n  if (!m.count) return;\n  m.instanceMatrix.updateRange.count = m.count * 16; m.instanceColor.updateRange.count = m.count * 3;\n')
-    # le teste dei draghi si costruiscono prima della partita, non quando il castello cade
-    a='if(TESTE[foe?1:0]?.userData.h!==hh){const v=TESTE[foe?1:0];if(v){SC.remove(v);v.traverse(o=>{if(o.geometry)o.geometry.dispose()})}TESTE[foe?1:0]=drago(foe,hh)}'
-    s=cambia(s,a,'testaPronta(foe,hh);')
-    s=cambia(s,'function testa(g,S,foe,','function testaPronta(foe,hh){'+a.replace('if(TESTE[foe?1:0]?.userData.h!==hh){','if(TESTE[foe?1:0]?.userData.h===hh)return false;{')+'return true}\nfunction testa(g,S,foe,')
+    # la carta giocata dal rivale appare solo quando il suo disegno e' arrivato
+    s=cambia(s,'    t.needsUpdate = true;\n  };\n  im.src = src;\n  return t;','    t.needsUpdate = true; t.pr = 1;\n  };\n  im.src = src;\n  return t;')
+    s=cambia(s,'function cartaVola(g, e, dr2) {\n','function cartaVola(g, e, dr2, giri = 0) {\n')
+    s=cambia(s,'t = facciaT(e.k, st, foe);\n  if (!t) return;','t = facciaT(e.k, st, foe);\n  if (!t) return;\n  if (!t.pr) { if (giri < 12 && W && W.g === g) setTimeout(() => cartaVola(g, e, dr2, giri + 1), 90); return; }')
     # un mondo solo
     s=cambia(s,'const suoM=new T3.MeshBasicMaterial({fog:false}),',open(Q+'fonte/unita.js',encoding='utf8').read()+'const suoM=new T3.MeshBasicMaterial({fog:false,transparent:true,depthWrite:false}),')
     s=cambia(s,'function suolo(a){','''suoM.onBeforeCompile=s=>{Object.assign(s.uniforms,{uGrana:UNI.grana});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vPw;').replace('#include <project_vertex>','#include <project_vertex>\\nvPw=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -43,5 +43,4 @@ function suolo(a){''')
     s=cambia(s,'  R3.render(SC, CAM);\n','  R3.render(SC, CAM);\n  UNI.forza.value = 0;\n')
     s=cambia(s,'d.castShadow=true;m.add(d);return m}','d.castShadow=true;m.add(d);inchiostro(d);inchiostro(m);return m}')
     s=cambia(s,'b = new T3.Mesh(fuse(torreC(g.pl[s].ct || 0, foe)), M);','b = inchiostro(new T3.Mesh(fuse(torreC(g.pl[s].ct || 0, foe)), M));')
-    s=cambia(s,'const m=new T3.Mesh(fuse(L),M);m.castShadow=true;g.add(m)}','const m=inchiostro(new T3.Mesh(fuse(L),M));m.castShadow=true;g.add(m)}')
     return s
