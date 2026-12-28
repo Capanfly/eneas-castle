@@ -20045,7 +20045,7 @@ function storiaFilm(tela){
  const rum=tex(nd,true),T={};let q=me.lq?.8:Math.min(1.5,devicePixelRatio||1),lenti=0,prima=0,vivo=true,asp=2,t=0,cam={x:0,y:0,z:1};
  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),E=(x,d=1)=>easeTime(x/d),mix=(a,b,k)=>a+(b-a)*k,calma=quietFilm();
  async function carica(){const n=['monte','borgo','davanti','enea','castello','altri','nebbia','maschera'].map(k=>[k,'./storia/'+k+'.webp']).concat(MK.map(k=>[k,'./eroi/'+k+'.webp']));
-  const l=await Promise.all(n.map(([k,u])=>new Promise(s=>{const i=new Image();i.onload=()=>s([k,i]);i.onerror=()=>s(null);i.src=risorsa(u)})));if(!vivo||l.some(x=>!x))return false;for(const [k,i] of l)T[k]={x:tex(i),r:i.naturalWidth/i.naturalHeight};return true}
+  const l=await Promise.all(n.map(([k,u])=>new Promise(s=>{const i=new Image();i.onload=()=>s([k,i]);i.onerror=()=>s(null);const M=window.parent!==window&&parent.MATERIALE;if(M)M(u.slice(2,-5)).then(x=>i.src=x,()=>s(null));else i.src=risorsa(u)})));if(!vivo||l.some(x=>!x))return false;for(const [k,i] of l)T[k]={x:tex(i),r:i.naturalWidth/i.naturalHeight};return true}
  const usa=(k,u,r,uv)=>{const P=PR[k];gl.useProgram(P.p);const L=n=>P.l[n]===undefined?P.l[n]=gl.getUniformLocation(P.p,n):P.l[n];gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,rum);gl.uniform1i(L('no'),1);gl.uniform1f(L('t'),t+5);gl.uniform1f(L('asp'),asp);gl.uniform4fv(L('r'),r);gl.uniform4fv(L('uvr'),uv||[0,0,1,1]);for(const n in u){const x=u[n];Array.isArray(x)?gl['uniform'+x.length+'fv'](L(n),x):gl.uniform1f(L(n),x)}return L};
  const via=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  // posizione con telecamera: x dal centro, y dall'alto, d = vicinanza
@@ -20102,17 +20102,19 @@ function storiaFilm(tela){
 }
 function storia(prima){
  if($('storia'))return;const el=document.createElement('section');el.id='storia';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','La storia');
- el.innerHTML='<canvas></canvas><div class="attesa">Preparo la storia…</div><div class="coper"><small>La storia</small><h2>La Maschera<br>e la Vampa</h2><div><button class="go" data-t="via">Guarda</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="dono"><b></b><span></span></div><p class="detto" aria-live="polite"></p><div class="titolo9"><h2>Enea’s Castle</h2><button class="go" data-t="no">'+(prima?'Tocca a te':'Chiudi')+'</button></div><button class="salta" data-t="no">Salta</button><i class="filo"></i>';
+ el.innerHTML='<canvas></canvas><div class="attesa"><p>Preparo la storia…</p><div><button class="go" data-t="ancora" hidden>Riprova</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="coper"><small>La storia</small><h2>La Maschera<br>e la Vampa</h2><div><button class="go" data-t="via">Guarda</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="dono"><b></b><span></span></div><p class="detto" aria-live="polite"></p><div class="titolo9"><h2>Enea’s Castle</h2><button class="go" data-t="no">'+(prima?'Tocca a te':'Chiudi')+'</button></div><button class="salta" data-t="no">Salta</button><i class="filo"></i>';
  $('app').append(el);const Q=s=>el.querySelector(s),F=storiaFilm(Q('canvas'));let via=false,parte=false,ora0=0,t=0,suono=0,testo=-1,dono=-1;
  function fine(rotta){if(via)return;via=true;if(rotta!==true&&!me.sto){me.sto=1;save()}el.classList.add('via');if(mode==='home')musica('menu');setTimeout(()=>{F?.chiudi();el.remove()},380)}
- el.onclick=e=>{const c=e.target.closest('[data-t]')?.dataset.t;if(c==='no'){snd('tap');fine()}if(c==='via'){snd('tap');parte=true;t=0;suono=0;el.classList.add('corre')}};
+ el.onclick=e=>{const c=e.target.closest('[data-t]')?.dataset.t;if(c==='no'){snd('tap');fine(!el.classList.contains('pronta'))}if(c==='ancora')prova();if(c==='via'){snd('tap');parte=true;t=0;suono=0;el.classList.add('corre')}};
  if(!F)return fine(true);
- F.carica().then(ok=>{if(!ok)return fine(true);el.classList.add('pronta');
-  requestAnimationFrame(function passo(ora){if(via)return;requestAnimationFrame(passo);const d=Math.min(.06,(ora-ora0)/1e3||0);ora0=ora;if(document.hidden)return;t+=d;if(!parte)return F.disegna(1.4+.9*Math.sin(t*.35),ora);
+ Q('canvas').addEventListener('webglcontextlost',()=>fine(true));const copre=()=>{try{const p=parent.document.getElementById('p');return parent!==window&&p&&!p.classList.contains('via')}catch{return false}};
+ const no=()=>{if(via)return;Q('.attesa p').textContent='La storia non si è caricata. Controlla la connessione.';Q('[data-t=ancora]').hidden=false};
+ const prova=()=>{Q('.attesa p').textContent='Preparo la storia…';Q('[data-t=ancora]').hidden=true;F.carica().then(ok=>{if(via)return;if(!ok)return no();el.classList.add('pronta');
+  requestAnimationFrame(function passo(ora){if(via)return;requestAnimationFrame(passo);const d=Math.min(.06,(ora-ora0)/1e3||0);ora0=ora;if(document.hidden||copre())return;t+=d;if(!parte)return F.disegna(1.4+.9*Math.sin(t*.35),ora);
    while(suono<ST_SUONI.length&&t>=ST_SUONI[suono][0]){try{ST_SUONI[suono][1]()}catch{}suono++}
    const i=ST_TESTI.findIndex(x=>t>=x[0]&&t<x[1]);if(i!==testo){testo=i;const p=Q('.detto');p.classList.remove('su');if(i>=0){p.innerHTML=ST_TESTI[i][2];p.offsetWidth;p.classList.add('su')}}
    const j=t>=ST_TAGLI[5]&&t<ST_TAGLI[6]?Math.min(4,Math.floor((t-ST_TAGLI[5])/1.8)):-1;if(j!==dono){dono=j;const p=Q('.dono');p.className='dono';if(j>=0){const [k,x]=ST_DONI[j];p.children[0].textContent=CMD[k].n;p.children[1].textContent=x;p.style.setProperty('--l',ST_COL[k][2]);p.style.setProperty('--m',ST_COL[k][1]);p.offsetWidth;p.className='dono su'+(j%2?'':' sx')}}
-   if(t>=ST_FINE-.6)el.classList.add('fine');Q('.filo').style.width=Math.min(100,t/ST_FINE*100)+'%';F.disegna(t,ora)})})
+   if(t>=ST_FINE-.6)el.classList.add('fine');Q('.filo').style.width=Math.min(100,t/ST_FINE*100)+'%';F.disegna(t,ora)})}).catch(no)};prova()
 }
 
 // ---- Classi: progressi e schermate ----

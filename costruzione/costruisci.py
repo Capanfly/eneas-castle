@@ -39,7 +39,7 @@ for f in ('index.html','manifest.webmanifest'):
     t=open(Q+'fonte/'+f,encoding='utf8').read()
     for a,b in (('Castelli<br>in Fiamme',NOME.replace(' ','<br> ')),('Castelli in Fiamme',NOME),('content="Castelli"','content="'+NOME+'"'),('"short_name":"Castelli"','"short_name":"'+NOME+'"')): t=t.replace(a,b)
     open(O+f,'w',encoding='utf8').write(t)
-shutil.copytree(Q+'fonte/scene',O+'r/scene'); shutil.copytree(Q+'fonte/eroi',O+'r/eroi'); shutil.copytree(Q+'fonte/storia',O+'r/storia'); shutil.copy(Q+'fonte/apertura.js',O+'apertura.js')
+shutil.copytree(Q+'fonte/scene',O+'r/scene'); shutil.copytree(Q+'fonte/eroi',O+'r/eroi'); shutil.copytree(Q+'fonte/storia',O+'r/storia'); shutil.copytree(Q+'fonte/avvio',O+'r/avvio'); shutil.copy(Q+'fonte/apertura.js',O+'apertura.js')
 for k in ('bruno','vela','cenere','nix','ondina'): os.remove(O+'r/'+k+'.mp4')
 L=Image.open('/home/user/castelli-cpp/dati/mondo/logo.png').convert('RGBA')
 for z in (180,192,512):
@@ -50,5 +50,6 @@ for r,_,x in os.walk(O):
     for y in x: p=os.path.relpath(os.path.join(r,y),O); F.append(p); T+=os.path.getsize(O+p)
 v=hashlib.sha256(b''.join(open(O+f,'rb').read() for f in sorted(F))).hexdigest()[:10]
 prio=lambda f:(f.endswith('.mp4'),(f.startswith(('r/eroi/','r/storia/')) and 1 or f.startswith('r/scene/') and 2) or f.startswith('r/') and 3 or 0,f.startswith('r/') and not f.endswith('.jpeg'),f)
-open(O+'sw.js','w').write(open(Q+'fonte/sw.js').read().replace('__V__',v).replace('__F__',json.dumps(sorted(F,key=prio))))
+imp={f:hashlib.sha256(open(O+f,'rb').read()).hexdigest()[:10] for f in sorted(F,key=prio)}; ess=['index.html','gioco.html','gioco.js','apertura.js','nero.woff2']+[f for f in imp if f.startswith(('r/avvio/','r/eroi/','r/storia/'))]
+open(O+'sw.js','w').write(open(Q+'fonte/sw.js').read().replace('__F__',json.dumps(imp,separators=(',',':'))).replace('__E__',json.dumps(ess)))
 print(n,'risorse,',hd,'in alta qualita, totale %.1f MB, %d file, versione %s'%(T/1e6,len(F),v))

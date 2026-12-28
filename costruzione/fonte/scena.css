@@ -52,3 +52,4 @@
 #storia .titolo9{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}#storia.fine .titolo9{display:flex;animation:detto .6s both}#storia.fine .salta,#storia.fine .filo{display:none}
 #storia .salta{position:absolute;top:calc(8px + var(--st));right:calc(12px + var(--sr));min-height:44px;min-width:64px;font-size:15px;background:#0a0c14a8!important;display:none}#storia.corre .salta{display:block}#storia .filo{position:absolute;left:0;bottom:0;height:3px;width:0;background:#ffb347;opacity:.8}
 #storia canvas{image-rendering:auto}#storia .detto.su{opacity:1}#storia .dono.su{opacity:1}#storia.corre.fine .salta,#storia.corre.fine .filo{display:none}
+#storia .attesa{align-content:center;gap:14px;text-align:center;padding:0 10%}#storia .attesa p{margin:0}#storia .attesa button{min-height:46px;min-width:110px;font-size:18px;margin:4px}#storia .attesa [hidden]{display:none}
