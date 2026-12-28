@@ -503,6 +503,21 @@ input{-webkit-user-select:text;user-select:text}
 #storia .salta{position:absolute;top:calc(8px + var(--st));right:calc(12px + var(--sr));min-height:44px;min-width:64px;font-size:15px;background:#0a0c14a8!important;display:none}#storia.corre .salta{display:block}#storia .filo{position:absolute;left:0;bottom:0;height:3px;width:0;background:#ffb347;opacity:.8}
 #storia canvas{image-rendering:auto}#storia .detto.su{opacity:1}#storia .dono.su{opacity:1}#storia.corre.fine .salta,#storia.corre.fine .filo{display:none}
 #storia .attesa{align-content:center;gap:14px;text-align:center;padding:0 10%}#storia .attesa p{margin:0}#storia .attesa button{min-height:46px;min-width:110px;font-size:18px;margin:4px}#storia .attesa [hidden]{display:none}
+/* colpi finali */
+#colpo{position:absolute;inset:0;z-index:40;pointer-events:none}#colpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
+.colpo #top,.colpo #hand,.colpo #hint,.colpo #toast,.colpo #rvA,.colpo #rvB{opacity:0;transition:opacity .2s}
+#colpo .nome{position:absolute;right:calc(4% + var(--sr));top:50%;width:52%;text-align:right;transform:translateY(-50%) skewX(-9deg);animation:colpoN 1.55s cubic-bezier(.1,1.2,.3,1) both}
+#colpo.loro .nome{right:auto;left:calc(4% + var(--sl));text-align:left}
+#colpo .nome small{display:inline-block;font:700 clamp(15px,2.6vw,24px)/1.2 system-ui;color:#fff;background:#0b0714d9;padding:3px 14px 4px;border-left:5px solid var(--m)}
+#colpo .nome b{display:block;text-transform:uppercase;font-weight:400;font-size:clamp(46px,11.5vw,124px);line-height:.88;margin-top:8px;color:var(--l);-webkit-text-stroke:1.5px #12060a;paint-order:stroke fill;text-shadow:4px 4px 0 var(--d),0 0 34px var(--m)}
+#colpo.campo .nome{display:none}
+@keyframes colpoN{0%{opacity:0;transform:translate(50%,-50%) skewX(-9deg)}16%{opacity:1;transform:translate(0,-50%) skewX(-9deg)}86%{opacity:1;transform:translate(-2.5%,-50%) skewX(-9deg)}100%{opacity:0;transform:translate(-6%,-50%) skewX(-9deg) scale(1.15)}}
+#colpo.loro .nome{animation-name:colpoL}@keyframes colpoL{0%{opacity:0;transform:translate(-50%,-50%) skewX(-9deg)}16%{opacity:1;transform:translate(0,-50%) skewX(-9deg)}86%{opacity:1;transform:translate(2.5%,-50%) skewX(-9deg)}100%{opacity:0;transform:translate(6%,-50%) skewX(-9deg) scale(1.15)}}
+#storia .salta{min-height:0;padding:9px 14px;border-radius:12px;font:700 15px system-ui;color:#fff;background:#0a0c14a8;pointer-events:none;animation:saltaP 2s ease-in-out infinite}@keyframes saltaP{50%{opacity:.55}}
+/* mossa finale pronta: si deve vedere subito */
+.cm.rdy{overflow:visible!important;border-color:#fff3b0!important;animation:cmP .7s ease-in-out infinite alternate!important;z-index:5}
+.cm.rdy::after{content:"COLPO FINALE";position:absolute;left:50%;bottom:calc(100% + 7px);translate:-50% 0;white-space:nowrap;font:800 13px/1 system-ui;letter-spacing:.3px;color:#2a0d00;background:linear-gradient(#fff0a0,#ffb02e);padding:6px 9px;border-radius:8px;box-shadow:0 0 18px #ff9a2ecc;pointer-events:none}
+@keyframes cmP{from{box-shadow:0 0 10px #ffb02e,0 0 0 2px #ffd85c}to{box-shadow:0 0 34px 6px #ff8a1e,0 0 0 3px #fff3b0}}
 </style></head><body><div id="ld"><b>Castelli in Fiamme</b><span id="phase" style="max-width:330px;margin:auto;padding:16px;line-height:1.45">Questa anteprima non esegue il gioco. Apri il link privato nel browser del telefono.</span><button hidden id="againBoot" onclick="location.reload()">Riprova</button></div>
 <script>
 (function(){

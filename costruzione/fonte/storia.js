@@ -94,17 +94,18 @@ function storiaFilm(tela){
   const secco=i===5||i===4&&z<1;o.inch=secco?0:Math.max(1-u/.55,z<.55?1-z/.55:0,0);if(i===5&&u<.02)o.inch=0;velo(o)}
  return{carica,disegna,chiudi(){vivo=false;gl.getExtension('WEBGL_lose_context')?.loseContext()}}
 }
+// parte da sola appena si entra; un tocco ovunque la salta
 function storia(prima){
  if($('storia'))return;const el=document.createElement('section');el.id='storia';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','La storia');
- el.innerHTML='<canvas></canvas><div class="attesa"><p>Preparo la storia…</p><div><button class="go" data-t="ancora" hidden>Riprova</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="coper"><small>La storia</small><h2>La Maschera<br>e la Vampa</h2><div><button class="go" data-t="via">Guarda</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="dono"><b></b><span></span></div><p class="detto" aria-live="polite"></p><div class="titolo9"><h2>Enea’s Castle</h2><button class="go" data-t="no">'+(prima?'Tocca a te':'Chiudi')+'</button></div><button class="salta" data-t="no">Salta</button><i class="filo"></i>';
- $('app').append(el);const Q=s=>el.querySelector(s),F=storiaFilm(Q('canvas'));let via=false,parte=false,ora0=0,t=0,suono=0,testo=-1,dono=-1;
+ el.innerHTML='<canvas></canvas><div class="attesa"><p>Preparo la storia…</p><div><button class="go" data-t="ancora" hidden>Riprova</button><button data-t="no">'+(prima?'Salta':'Chiudi')+'</button></div></div><div class="dono"><b></b><span></span></div><p class="detto" aria-live="polite"></p><div class="titolo9"><h2>Enea’s Castle</h2><button class="go" data-t="no">'+(prima?'Tocca a te':'Chiudi')+'</button></div><span class="salta">Tocca per saltare</span><i class="filo"></i>';
+ $('app').append(el);const Q=s=>el.querySelector(s),F=storiaFilm(Q('canvas'));let via=false,parte=false,ora0=0,da=0,t=0,suono=0,testo=-1,dono=-1;
  function fine(rotta){if(via)return;via=true;if(rotta!==true&&!me.sto){me.sto=1;save()}el.classList.add('via');if(mode==='home')musica('menu');setTimeout(()=>{F?.chiudi();el.remove()},380)}
- el.onclick=e=>{const c=e.target.closest('[data-t]')?.dataset.t;if(c==='no'){snd('tap');fine(!el.classList.contains('pronta'))}if(c==='ancora')prova();if(c==='via'){snd('tap');parte=true;t=0;suono=0;el.classList.add('corre')}};
+ el.onclick=e=>{const c=e.target.closest('[data-t]')?.dataset.t;if(c==='no'){snd('tap');fine(!el.classList.contains('pronta'))}if(c==='ancora')prova();if(!c&&parte&&performance.now()-da>600){snd('tap');fine()}};
  if(!F)return fine(true);
  Q('canvas').addEventListener('webglcontextlost',()=>fine(true));const copre=()=>{try{const p=parent.document.getElementById('p');return parent!==window&&p&&!p.classList.contains('via')}catch{return false}};
  const no=()=>{if(via)return;Q('.attesa p').textContent='La storia non si è caricata. Controlla la connessione.';Q('[data-t=ancora]').hidden=false};
  const prova=()=>{Q('.attesa p').textContent='Preparo la storia…';Q('[data-t=ancora]').hidden=true;F.carica().then(ok=>{if(via)return;if(!ok)return no();el.classList.add('pronta');
-  requestAnimationFrame(function passo(ora){if(via)return;requestAnimationFrame(passo);const d=Math.min(.06,(ora-ora0)/1e3||0);ora0=ora;if(document.hidden||copre())return;t+=d;if(!parte)return F.disegna(1.4+.9*Math.sin(t*.35),ora);
+  requestAnimationFrame(function passo(ora){if(via)return;requestAnimationFrame(passo);const d=Math.min(.06,(ora-ora0)/1e3||0);ora0=ora;if(document.hidden||copre())return;t+=d;if(!parte){parte=true;da=performance.now();t=0;suono=0;el.classList.add('corre')}
    while(suono<ST_SUONI.length&&t>=ST_SUONI[suono][0]){try{ST_SUONI[suono][1]()}catch{}suono++}
    const i=ST_TESTI.findIndex(x=>t>=x[0]&&t<x[1]);if(i!==testo){testo=i;const p=Q('.detto');p.classList.remove('su');if(i>=0){p.innerHTML=ST_TESTI[i][2];p.offsetWidth;p.classList.add('su')}}
    const j=t>=ST_TAGLI[5]&&t<ST_TAGLI[6]?Math.min(4,Math.floor((t-ST_TAGLI[5])/1.8)):-1;if(j!==dono){dono=j;const p=Q('.dono');p.className='dono';if(j>=0){const [k,x]=ST_DONI[j];p.children[0].textContent=CMD[k].n;p.children[1].textContent=x;p.style.setProperty('--l',ST_COL[k][2]);p.style.setProperty('--m',ST_COL[k][1]);p.offsetWidth;p.className='dono su'+(j%2?'':' sx')}}

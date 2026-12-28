@@ -23,7 +23,15 @@ def applica(O):
     s=cambia(s,'<div class="ln"><div><b>Come si gioca</b>','<div class="ln"><div><b>La storia</b><small>La Maschera e la Vampa</small></div><button data-a="storia">Guarda</button></div><div class="ln"><div><b>Come si gioca</b>')
     s=cambia(s,' film3:d=>showRoyalFilm',' storia:()=>{closeD();storia()},\n film3:d=>showRoyalFilm')
     s=cambia(s,'  o.stars=Object','  o.sto=m.sto?1:0;\n  o.stars=Object')
-    s=cambia(s,'  $("ld").remove();','  $("ld").remove();if(!me.sto)storia(true);')
+    s=cambia(s,'  $("ld").remove();','  $("ld").remove();storia(true);')
+    # colpi finali a tutto schermo
+    s=cambia(s,'const packFaces=',open(Q+'fonte/colpo.js',encoding='utf8').read()+'\nconst packFaces=')
+    s=cambia(s,'  mossa(k,mine2,true);\n  sndB("stacco");','  if(!colpoVia(k,e.s))mossa(k,mine2,true);\n  sndB("stacco");')
+    s=cambia(s,'      mossa(e.k, e.s === me2);','      if(COLPO?.on?.k===e.k&&COLPO.on.s===e.s){shake=0;colpoImpatto(e.k)}else mossa(e.k, e.s === me2);')
+    s=cambia(s,'  if (!W || W.pause) return dt;','  if (!W || W.pause || W.ferma) return dt;')
+    s=cambia(s,'  const dt = run(now);\n  if (!W) return;','  const dt = run(now);\n  if (!W) return;\n  if (colpoCopre()) { colpoT(Math.min(dt, 0.05), now); return; }')
+    s=cambia(s,'  mossaT(Math.min(dt, 0.05));','  mossaT(Math.min(dt, 0.05));\n  colpoT(Math.min(dt, 0.05), now);')
+    s=cambia(s,'  preArt(W.g);\n  drawHand(true);','  colpoChiudi();colpoPrepara(o.pl.map(p=>p.cmd));\n  preArt(W.g);\n  drawHand(true);')
     # l'avversario non usa mai il tuo stesso comandante
     s=cambia(s,'cm = MK.filter((k) => CMD[k].a <= a);','cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));')
     classi=lambda s,*c:[s:=cambia(s,a,b) for a,b in c][-1]
