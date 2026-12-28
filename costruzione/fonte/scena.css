@@ -114,3 +114,11 @@ html body .back:not(:has(b)):not(.nf) i{box-shadow:none;background:none}
 .scopri.r1 .ra{color:#8fd2ff}.scopri.r2 .ra{color:#e0a8ff}.scopri.r3 .ra{color:#ffd36e}
 @media(prefers-reduced-motion:reduce){.pacco{animation:none}.mazzetto .back,.aperta .corpo,.aperta .sig.via{transition:none}}
 #ov .vw .stage.c3{position:sticky!important;top:0!important;align-self:start!important;grid-area:1/1!important}#ov .vw:has(.c3) .vi{grid-column:2!important;grid-row:1!important}#ov .vw:has(.c3){align-items:start!important}
+/* ricerca avversario */
+#cerca{position:absolute;inset:0;z-index:30;display:grid;grid-template-columns:1fr minmax(200px,1.1fr) 1fr;align-items:center;gap:12px;padding:calc(12px + var(--st)) calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl));background:linear-gradient(100deg,#0d2a5c,#0a0c1e 42% 58%,#5c1420);text-align:center;animation:ap .25s}
+#cerca .cp{display:grid;justify-items:center;gap:6px}#cerca .cr{width:min(24vw,46vh);aspect-ratio:.76;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #59a8ff,0 12px 30px #000a;background:#0a0c1e}#cerca .lui .cr{box-shadow:0 0 0 3px #ff5a62,0 12px 30px #000a}
+#cerca img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}#cerca .cp b{font:900 24px/1.1 SX,sans-serif}#cerca .cp small{font:600 15px system-ui;color:#fffc}
+#cerca .ru{height:1000%;animation:ruota 2.2s linear infinite;filter:brightness(.32) saturate(.3) blur(1px)}#cerca .ru img{height:10%}@keyframes ruota{to{transform:translateY(-50%)}}
+#cerca .cm0{display:grid;gap:10px;justify-items:center}#cerca h2{margin:0;font-size:27px}#cerca .cv0{font:900 italic 64px/1 SX,sans-serif;color:#ffd36e;animation:batte 1.1s ease-in-out infinite}@keyframes batte{50%{transform:scale(.9);opacity:.6}}#cerca .fa{margin:0;min-height:44px;font:600 15px/1.45 system-ui;color:#fffc;font-variant-numeric:tabular-nums}
+#cerca.trovato .cv0{animation:none}#cerca.trovato .lui .cr{animation:arriva .45s cubic-bezier(.2,1.4,.4,1)}@keyframes arriva{from{transform:scale(1.35);filter:brightness(3)}}
+@media(prefers-reduced-motion:reduce){#cerca .ru,#cerca .cv0,#cerca .lui .cr{animation:none!important}}
