@@ -222,6 +222,25 @@ function duePasso(g,T){
     if(Math.abs(a-b)<5e-3){g.sud=1;g.ev.push({t:"sud"})}else{g.win=a>b?0:1;g.ev.push({t:"win"})}
   }
 }
+
+// ---- ruoli: dif = da quanto lontano una truppa torna indietro a difendere il castello ----
+const RUOLI={scudiero:["Difesa",270],lanciere:["Difesa",270],ronin:["Difesa",150],predone:["Equilibrio",105],arciera:["Equilibrio",120],piromante:["Equilibrio",110],gigante:["Assalto",0],zappatore:["Assalto",0],ladro:["Assalto",0],falena:["Assalto",0],curatrice:["Supporto",0],tamburino:["Supporto",0],barricata:["Blocco",0]};
+const RUTXT={Difesa:"Torna indietro a cercare chi entra nella tua metà campo",Equilibrio:"Avanza, ma si gira se un nemico vicino minaccia il castello",Assalto:"Punta sempre al castello nemico",Supporto:"Segue e aiuta le truppe vicine",Blocco:"Sta ferma e sbarra la strada"};
+const difende=(g,u)=>g.legacy?0:(RUOLI[u.k]||[0,0])[1];
+// l'invasore da fermare: il piu' vicino a me e al mio castello; se altri ci pensano gia', si va avanti
+function invasore(g,u,K,dir,presi){
+  const D=difende(g,u);let t=null,v=1e9;if(!D)return null;
+  for(const o of g.u){
+    if(o.s===u.s||o.hp<=0||CARDS[o.k].decay||CARDS[o.k].fly&&!K.air)continue;
+    const dentro=(o.x-WW/2)*dir,mio=u.di===o.id;if(dentro>(mio?50:12))continue;
+    const d=Math.abs(o.x-u.x);if(d>D*(mio?1.25:1))continue;
+    if(!mio&&(presi.get(o.id)||0)>=o.hp)continue;
+    const w=d+.35*(dentro+WW/2)-(mio?30:0)-(K.big&&CARDS[o.k].hp>=400?60:0);
+    if(w<v){v=w;t=o}
+  }
+  if(t){presi.set(t.id,(presi.get(t.id)||0)+K.dmg*u.m/K.cd*6)}
+  u.di=t?t.id:0;return t;
+}
 function repair(g, S) {
   if (S.dr) S.h = Math.min(S.hm, S.h + S.hm * .1);
   let n = 5;
@@ -492,6 +511,7 @@ function step(g, cmds) {
       }
     }
   }
+  const presi = new Map();
   for (const u of g.u) {
     if (u.hp <= 0) continue;
     const K = CARDS[u.k], E = g.sd[1 - u.s], dir = u.s ? -1 : 1;
@@ -529,17 +549,22 @@ function step(g, cmds) {
         continue;
       }
     }
+    const inv = invasore(g, u, K, dir, presi), DF = difende(g, u) > 0;
     let t = null, v = K.r + 0.01;
     for (const o of g.u) if (o.s !== u.s && o.hp > 0 && o.sh <= 0 && !(CARDS[o.k].fly && !K.air) && !(K.siege && !CARDS[o.k].decay)) {
       const d = Math.abs(o.x - u.x);
-      if (d < v && (o.x - u.x) * dir > -14) {
+      if (d < v && (DF || (o.x - u.x) * dir > -14)) {
         v = d;
         t = o;
       }
     }
     if (t && K.r > 30 && !K.sp) t = copre(g, t);
+    // chi lo sta inseguendo colpisce lui, se ci arriva
+    if (inv && Math.abs(inv.x - u.x) <= K.r && inv.sh <= 0) t = K.r > 30 && !K.sp ? copre(g, inv) : inv;
+    if (t && DF) u.ve = (t.x - u.x) * dir < -2 ? -1 : 1;
+    const indietro = !t && inv && (inv.x - u.x) * dir < 0;
     let wall = -1, wd = 1e9;
-    if (!t) for (let c = COLS - 1; c >= 0; c--) {
+    if (!t && !indietro) for (let c = COLS - 1; c >= 0; c--) {
       const l = E.col[c];
       if (!l.length || K.fly && l.length < 1) continue;
       const d = (cx(E.s, c) - u.x) * dir - CELL / 2;
@@ -565,15 +590,22 @@ function step(g, cmds) {
       if (K.sp) blast(g, u.s, X, Y, K.sp, K.dmg * D, { burn: K.burn, u: 1 });
       else if (t) {
         const H = CARDS[t.k], n = K.dmg * D * (K.big && H.hp >= 400 && !H.decay ? K.big : 1) * (K.r > 30 && H.guard ? 0.6 : 1);
-        if (K.arc) for (const o of g.u) if (o !== t && o.s !== u.s && o.hp > 0 && !(CARDS[o.k].fly && !K.air) && (o.x - u.x) * dir > -6 && (o.x - u.x) * dir < K.r + K.arc) hurt(g, o, n * 0.7);
+        if (K.arc) for (const o of g.u) if (o !== t && o.s !== u.s && o.hp > 0 && !(CARDS[o.k].fly && !K.air) && (o.x - u.x) * dir * (u.ve || 1) > -6 && (o.x - u.x) * dir * (u.ve || 1) < K.r + K.arc) hurt(g, o, n * 0.7);
         hurt(g, t, n);
       }
       else hitB(g, E, wall, r0, K.dmg * D);
     } else {
       const lead = (K.heal || K.drum) && g.u.some((o) => o !== u && o.s === u.s && o.hp > 0 && !CARDS[o.k].heal && !CARDS[o.k].drum && !CARDS[o.k].decay && (o.x - u.x) * dir > -40 && (o.x - u.x) * dir < 24);
-      if (!lead && (u.x - WW / 2) * dir < WW / 2 - X0 - CELL / 2) {
+      const segui = !lead && (K.heal || K.drum) && !g.legacy && g.u.find((o) => o.s === u.s && o.hp > 0 && o.ve < 0 && Math.abs(o.x - u.x) < 90);
+      if (indietro || segui && (segui.x - u.x) * dir < -24) {
+        const q = -dir;
+        if (inv ? Math.abs(inv.x - u.x) > K.r * .8 : true) u.x += q * K.v * B.vel * R * DT / (1 + (K.fly ? 0 : Math.max(0, floorAt(g, u.x + q * 4) - floorAt(g, u.x))) * .16);
+        u.ve = -1;
+        u.mv = g.t;
+      } else if (!lead && (u.x - WW / 2) * dir < WW / 2 - X0 - CELL / 2) {
         const slope=K.fly?0:Math.max(0,floorAt(g,u.x+dir*4)-floorAt(g,u.x));
         u.x += dir * K.v * B.vel * R * DT/(1+slope*.16);
+        u.ve = 1;
         u.mv = g.t;
       }
     }
@@ -713,6 +745,7 @@ function bot(g, s, k) {
         if (K.big && CARDS[t.k].hp >= 400) v += 0.8;
         if (K.siege) v -= 0.5;
         else v += 1.4;
+        if (!g.legacy && RUOLI[n][0] === "Difesa") v += 0.5;
         if (CARDS[t.k].fly && !K.air) v -= 1.2;
         a = ["p", i, Math.round(t.x - dir * (K.r > 30 ? 55 : 14))];
       } else {
@@ -14574,7 +14607,7 @@ function draw(g, V) {
     if(bodyOf(u.k,st)){
      const a=castMove(g,V,u),d=m.userData,dir=foe?-1:1;
      d.z=a.z;d.top=a.y;d.h=a.H/21;d.m.visible=false;
-     m.position.set(X(a.x),a.y,a.z);m.scale.set(dir,1,1);m.visible=true;
+     a.d.volto=(a.d.volto??1)+((u.ve<0?-1:1)-(a.d.volto??1))*Math.min(1,dt*14);m.position.set(X(a.x),a.y,a.z);m.scale.set(dir*(Math.abs(a.d.volto)<.12?.12*(u.ve<0?-1:1):a.d.volto),1,1);m.visible=true;a.d.guar=(a.d.guar||0)+((u.di&&u.ve<0?1:0)-(a.d.guar||0))*Math.min(1,dt*9);if(a.d.guar>.05)put3(SCU,X(a.x),a.y-filaGiu(a.z)+a.H*1.1+9+Math.sin(now*6),25,11*a.d.guar,12*a.d.guar,1,foe?"#ff6a5a":"#6ec2ff");
      const skin=castMesh(m,u.k,st,a.H,a.d,foe,a.ice,u.sh>0);
      skin.material.opacity*=easeTime(a.d.born);
      const step=Math.floor(2*a.d.p);
@@ -18689,6 +18722,7 @@ function statH(k, s) {
     }, q = (n, v, f, u) => riga(n, nf(v * m), Math.min(1, f), df(v), u);
     nota = !m2 ? "" : alt ? `Differenza rispetto allo stadio ${cur}, che hai ora.` : "In verde quanto guadagni al prossimo livello.";
     riga("Costo", K.c, K.c / 5, "", " energia");
+    if (RUOLI[k]) riga("Ruolo", RUOLI[k][0], null), out.push(`<p class="dim rud">${RUTXT[RUOLI[k][0]]}.</p>`);
     if (K.num > 1) riga("Truppe", K.num, null);
     if (K.hp) q(K.num > 1 ? "Vita di ognuna" : "Vita", K.hp, K.hp / MX((x) => x.hp));
     if (K.dmg) q(K.split ? "Danno di ogni pezzo" : K.boom ? "Danno dell'esplosione" : K.shot ? "Danno del tiro" : "Danno a colpo", K.dmg, K.dmg / MX((x) => x.dmg));
@@ -19013,7 +19047,7 @@ function drawHand(force) {
     const C = (i) => CARDS[g.pl[W.me].deck[i]];
     $("hand").innerHTML = `<div class="emo">${EMO.map((e2, i) => `<button data-a="emo" data-n="${i}">${e2}</button>`).join("")}</div><div class="nx"><small>Poi</small><img class="nxa" alt="" data-art="${g.pl[W.me].deck[S.q[0]]}|${stOf(g, W.me, g.pl[W.me].deck[S.q[0]])}"></div>${S.hand.map((d, i) => {
       const K = C(d), n = g.pl[W.me].deck[d];
-      return `<button class="cd r${TC[n].q} ${K.shot ? "sh" : ""}" data-c="${i}" aria-pressed="${pick === i}" ${W.pend[i] ? 'data-p="1"' : ""} title="${K.d}"><i class="cost">${K.c}</i><img class="ca" alt="" data-art="${n}|${stOf(g, W.me, n)}"><span>${TC[n].s[stOf(g, W.me, n) - 1]}</span><i class="fill"></i></button>`;
+      return `<button class="cd r${TC[n].q} ${K.shot ? "sh" : ""}" data-c="${i}" aria-pressed="${pick === i}" ${W.pend[i] ? 'data-p="1"' : ""} title="${K.d}"><i class="cost">${K.c}</i>${(RUOLI[n]||[])[0]==="Difesa"?'<i class="scu" aria-label="Difende"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z"/></svg></i>':""}<img class="ca" alt="" data-art="${n}|${stOf(g, W.me, n)}"><span>${TC[n].s[stOf(g, W.me, n) - 1]}</span><i class="fill"></i></button>`;
     }).join("")}<button class="cm" data-a="z"><img class="ca" alt="" data-art="${g.pl[W.me].cmd}|${S.st}"><span>${S.used ? "Usata" : S.st > 2 ? CMD[g.pl[W.me].cmd].z : "Stadio " + S.st}</span><i class="fill"></i></button><div class="en"><i id="eb"></i><b id="en"></b></div>`;
     paint($("hand"));
   }
@@ -19702,6 +19736,7 @@ const GU_Z={
 const GU_P=[
  ()=>guB('Come si vince','Spegni la <b>Vampa</b>, la fiamma dentro il castello nemico. La prima volta il castello crolla e rinasce come <b>drago</b>: battilo di nuovo per vincere. Quando apre la bocca la Vampa è scoperta e subisce più danni. Non c’è un tempo limite: solo se rinascono tutti e due i draghi partono i <b>supplementari</b> da 60 secondi, e alla fine vince il drago con più vita.')
   +guB('Truppe','Trascina la carta sulla tua metà del campo. Le truppe camminano e combattono da sole.')
+  +guB('Chi attacca e chi difende','<b>Scudiero, Lancieri e Ronin</b> difendono: se un nemico entra nella tua metà campo tornano indietro a cercarlo. Hanno uno scudetto sulla carta. <b>Predoni, Arciere e Piromante</b> avanzano, ma si girano se il nemico è vicino. <b>Gigante, Zappatore, Ladro e Falena</b> puntano sempre al castello nemico.')
   +guB('Tiri','Scegli una carta di tiro, premi sul campo, trascina all’indietro come una fionda e rilascia. Se rompi i blocchi in basso, quelli sopra crollano.')
   +guB('Energia','Ogni carta costa energia: è il numero nell’angolo. Parti da 5 e arrivi al massimo a 10. Si ricarica da sola, al doppio della velocità nei supplementari.')
   +guB('La mano','Il mazzo ha 8 carte e ne hai in mano 4. Quando ne giochi una, al suo posto arriva la prossima.')
@@ -19709,7 +19744,7 @@ const GU_P=[
   +guB('Colpo finale','Allo stadio 3 sulla carta del comandante compare «COLPO FINALE». Toccala. Puoi usarlo <b>una volta sola per partita</b>.'),
  ()=>'<p class="dim">Ogni comandante ha un colpo finale diverso. Lo usi una volta per partita, allo stadio 3. I danni sono quelli del tuo livello di mura, il '+me.cl+'.</p>'+MK.map(k=>{const z=GU_Z[k](MLc(me.cl)),C=CMD[k];return '<div class="guc" style="--k:'+AST[k][2]+'"><img alt="" src="'+art(k,3)+'"><div><h3>'+C.n+' · '+C.z+'</h3><b class="gut">'+z[0]+'</b><p>'+z[1]+'</p><p class="dim">'+z[2]+(ownC(k)?'':' Si sblocca nell’arena '+(C.a+1)+'.')+'</p></div></div>'}).join(''),
  ()=>'<p class="dim">Le <b>truppe</b> camminano verso il castello nemico, i <b>tiri</b> si lanciano con la fionda. Tocca una carta per vederla da vicino.</p><div class="gug">'+CK.slice().sort((a,b)=>CARDS[a].a-CARDS[b].a).map(k=>{const K=CARDS[k],c=me.c[k],m=c?ML(c.l+(c.e||1)-1):1,l=[K.num>1?K.num+' truppe':'',K.hp?'vita '+guN(K.hp*m):'',K.dmg?'danno '+guN(K.dmg*m):'',K.r>30&&!K.shot?'colpisce da lontano':'',K.air&&!K.fly?'colpisce chi vola':''].filter(Boolean).join(', ');
-  return '<button class="guk" data-a="card" data-k="'+k+'"><i>'+K.c+'</i><img alt="" src="'+art(k,stg(k)||1)+'"><span><b>'+K.n+'</b><small>'+(K.shot?'Tiro':K.self?'Riparazione':'Truppa')+(c?'':' · '+(K.a>top_()?'arena '+(K.a+1):'nelle buste'))+'</small><em>'+K.d+'.'+(l?' '+l[0].toUpperCase()+l.slice(1)+'.':'')+'</em></span></button>'}).join('')+'</div>',
+  return '<button class="guk" data-a="'+(c?'card':'museum')+'" data-s="1" data-k="'+k+'"><i>'+K.c+'</i><img alt="" src="'+art(k,stg(k)||1)+'"><span><b>'+K.n+'</b><small>'+(K.shot?'Tiro':K.self?'Riparazione':'Truppa')+(c?'':' · '+(K.a>top_()?'arena '+(K.a+1):'nelle buste'))+'</small><em>'+K.d+'.'+(l?' '+l[0].toUpperCase()+l.slice(1)+'.':'')+'</em></span></button>'}).join('')+'</div>',
  ()=>guB('La Vampa','È il cuore del castello. Se si spegne, hai perso. Le mura la proteggono.')
   +guB('I blocchi','Il <b>legno</b> è debole e brucia in fretta. La <b>pietra</b> resiste il doppio. Il <b>ferro</b> è il più duro e quasi non brucia.')
   +guB('I crolli','Quando un blocco si rompe, quelli sopra cadono e si rovinano. Conviene mirare in basso.')
@@ -20884,6 +20919,7 @@ function royalCut(e){
 const brickBatch=inst(bx(1,1,1),new T3.MeshLambertMaterial(nof({})),6000);
 brickBatch.castShadow=brickBatch.receiveShadow=true;
 DYN.push(brickBatch);
+const SCU=(()=>{const c=mk(64,64),x=c.getContext('2d');x.beginPath();x.moveTo(32,5);x.lineTo(56,13);x.quadraticCurveTo(57,43,32,59);x.quadraticCurveTo(7,43,8,13);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=6;x.strokeStyle='#0b0a16';x.stroke();x.beginPath();x.moveTo(32,17);x.lineTo(32,46);x.moveTo(20,28);x.lineTo(44,28);x.lineWidth=5;x.stroke();const m=inst(PG,BMt({map:ctex(c)}),60,22);DYN.push(m);return m})();
 // ---- Un castello per ogni mondo: cambia solo l'aspetto, mai la forza ----
 // s pietra, j fughe, l bordo chiaro, w legno, wl bordo legno, b travi, f ferro, fl finiture, v finestre, r tetto, r2 bordo tetto, q muratura, t forma del tetto, tt tinta della torre del comandante
 const CASE=[

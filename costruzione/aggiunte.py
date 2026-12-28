@@ -129,5 +129,6 @@ def applica(O):
     import mosse;s=mosse.applica(s,cambia)
     if not os.environ.get('VECCHIO'):
         import prova3d;s=prova3d.applica(s,cambia)
+    import difesa;s=difesa.applica(s,cambia)
     import leggero;s=leggero.applica(s,cambia)
     open(p,'w',encoding='utf8').write(s)
