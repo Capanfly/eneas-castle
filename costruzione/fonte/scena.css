@@ -54,15 +54,6 @@
 #storia canvas{image-rendering:auto}#storia .detto.su{opacity:1}#storia .dono.su{opacity:1}#storia.corre.fine .salta,#storia.corre.fine .filo{display:none}
 #storia .attesa{align-content:center;gap:14px;text-align:center;padding:0 10%}#storia .attesa p{margin:0}#storia .attesa button{min-height:46px;min-width:110px;font-size:18px;margin:4px}#storia .attesa [hidden]{display:none}
 /* colpi finali */
-#colpo{position:absolute;inset:0;z-index:40;pointer-events:none}#colpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
-.colpo #top,.colpo #hand,.colpo #hint,.colpo #toast,.colpo #rvA,.colpo #rvB{opacity:0;transition:opacity .2s}
-#colpo .nome{position:absolute;right:calc(4% + var(--sr));top:50%;width:52%;text-align:right;transform:translateY(-50%) skewX(-9deg);animation:colpoN 1.55s cubic-bezier(.1,1.2,.3,1) both}
-#colpo.loro .nome{right:auto;left:calc(4% + var(--sl));text-align:left}
-#colpo .nome small{display:inline-block;font:700 clamp(15px,2.6vw,24px)/1.2 system-ui;color:#fff;background:#0b0714d9;padding:3px 14px 4px;border-left:5px solid var(--m)}
-#colpo .nome b{display:block;text-transform:uppercase;font-weight:400;font-size:clamp(46px,11.5vw,124px);line-height:.88;margin-top:8px;color:var(--l);-webkit-text-stroke:1.5px #12060a;paint-order:stroke fill;text-shadow:4px 4px 0 var(--d),0 0 34px var(--m)}
-#colpo.campo .nome{display:none}
-@keyframes colpoN{0%{opacity:0;transform:translate(50%,-50%) skewX(-9deg)}16%{opacity:1;transform:translate(0,-50%) skewX(-9deg)}86%{opacity:1;transform:translate(-2.5%,-50%) skewX(-9deg)}100%{opacity:0;transform:translate(-6%,-50%) skewX(-9deg) scale(1.15)}}
-#colpo.loro .nome{animation-name:colpoL}@keyframes colpoL{0%{opacity:0;transform:translate(-50%,-50%) skewX(-9deg)}16%{opacity:1;transform:translate(0,-50%) skewX(-9deg)}86%{opacity:1;transform:translate(2.5%,-50%) skewX(-9deg)}100%{opacity:0;transform:translate(6%,-50%) skewX(-9deg) scale(1.15)}}
 #storia .salta{min-height:0;padding:9px 14px;border-radius:12px;font:700 15px system-ui;color:#fff;background:#0a0c14a8;pointer-events:none;animation:saltaP 2s ease-in-out infinite}@keyframes saltaP{50%{opacity:.55}}
 /* mossa finale pronta: si deve vedere subito */
 .cm.rdy{overflow:visible!important;border-color:#fff3b0!important;animation:cmP .7s ease-in-out infinite alternate!important;z-index:5}
@@ -122,3 +113,6 @@ html body .back:not(:has(b)):not(.nf) i{box-shadow:none;background:none}
 #cerca .cm0{display:grid;gap:10px;justify-items:center}#cerca h2{margin:0;font-size:27px}#cerca .cv0{font:900 italic 64px/1 SX,sans-serif;color:#ffd36e;animation:batte 1.1s ease-in-out infinite}@keyframes batte{50%{transform:scale(.9);opacity:.6}}#cerca .fa{margin:0;min-height:44px;font:600 15px/1.45 system-ui;color:#fffc;font-variant-numeric:tabular-nums}
 #cerca.trovato .cv0{animation:none}#cerca.trovato .lui .cr{animation:arriva .45s cubic-bezier(.2,1.4,.4,1)}@keyframes arriva{from{transform:scale(1.35);filter:brightness(3)}}
 @media(prefers-reduced-motion:reduce){#cerca .ru,#cerca .cv0,#cerca .lui .cr{animation:none!important}}
+
+#colpo{position:absolute;z-index:3;pointer-events:none;transform:translateX(-50%);white-space:nowrap}#colpo b{display:block;font:900 clamp(17px,5.4vh,25px)/1 SX,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--l);-webkit-text-stroke:5px #0c0714;paint-order:stroke fill;text-shadow:0 2px 0 var(--d),0 0 16px var(--d);animation:colpoN 1.9s cubic-bezier(.2,1.3,.4,1) both}@keyframes colpoN{0%{opacity:0;transform:translateY(16px) scale(.6)}14%{opacity:1;transform:none}80%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-12px)}}
+#hint{transition:opacity .2s}#hint.colpo{opacity:0}
