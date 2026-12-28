@@ -1,0 +1,52 @@
+# modifiche al codice Premium: ingresso, filmati (e poi classi)
+import os,re
+Q=os.path.dirname(os.path.abspath(__file__))+'/'
+def togli(s,nome):
+    i=s.index('function '+nome+'(');j=s.index('\n}',i)+2;return s[:i]+s[j:]
+def cambia(s,a,b):
+    assert s.count(a)==1,(s.count(a),a[:70]);return s.replace(a,b)
+def applica(O):
+    p=O+'gioco.js';s=open(p,encoding='utf8').read()
+    for n in('showdown','showRoyalFilm'):s=togli(s,n)
+    s=cambia(s,'const packFaces=',open(Q+'fonte/scena.js',encoding='utf8').read()+'\nconst packFaces=')
+    # mentre la scena copre tutto, la battaglia sotto non si disegna
+    s=cambia(s,'  if (SW < 40 || SH < 40) return;\n  const K = pick','  if (SW < 40 || SH < 40 || W.buio) return;\n  const K = pick')
+    # l'avversario non usa mai il tuo stesso comandante
+    s=cambia(s,'cm = MK.filter((k) => CMD[k].a <= a);','cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));')
+    classi=lambda s,*c:[s:=cambia(s,a,b) for a,b in c][-1]
+    s=open(Q+'fonte/classi.js',encoding='utf8').read()+s
+    s=classi(s,
+     ('k = ML(d.cl);\n    let tw','k = ML(d.cl), b = bonus(d.kl), M = (t) => MAT[t] * k * b.mat * (t === "w" ? b.leg : 1);\n    let tw'),
+     ('hp: MAT[ch] * k, max: MAT[ch] * k','hp: M(ch), max: M(ch)'),
+     ('hp: TWR.hp * k, max: TWR.hp * k','hp: TWR.hp * k * b.tvi, max: TWR.hp * k * b.tvi'),
+     ('return { s, e: 5, h: HEART * k, hm: HEART * k, k,','return { s, b, e: 5 + b.ini, h: HEART * k * b.cuo, hm: HEART * k * b.cuo, k,'),
+     ('vy, m, dr: K.drill','vy, m: m * S.b.can, dr: K.drill'),
+     ('hp: K.hp * m, max: K.hp * m, m,','hp: K.hp * m * V, max: K.hp * m * V, m,'),
+     ('  const K = CARDS[k];\n  g.u.push','  const K = CARDS[k], V = g.sd[s].b.vit * (K.decay ? g.sd[s].b.bar : 1);\n  g.u.push'),
+     ('S.z += (g.trial?2:1)*n','S.z += S.b.evo*(g.trial?2:1)*n'),
+     ('const t = w[r] === "H" ? "s" : w[r];\n      S.col[c].push({ t, hp: MAT[t] * S.k * 0.7, max: MAT[t] * S.k,','const t = w[r] === "H" ? "s" : w[r], X = MAT[t] * S.k * S.b.mat * (t === "w" ? S.b.leg : 1);\n      S.col[c].push({ t, hp: Math.min(X, X * 0.7 * S.b.res), max: X,'),
+     ('b.hp + b.max * 0.3)','b.hp + b.max * 0.3 * S.b.res)'),
+     ('if (u.sh > 0 || u.hp <= 0) return;\n','if (u.sh > 0 || u.hp <= 0) return;\n  n *= g.sd[1 - u.s].b.cac;\n'),
+     ('  if (g.win > -2) return;\n  charge(','  if (g.win > -2) return;\n  n *= g.sd[1 - E.s].b.vam * E.b.cus;\n  charge('),
+     ('return hitH(g, E, n * 0.8);\n','return hitH(g, E, n * 0.8);\n  n *= g.sd[1 - E.s].b.mur;\n'),
+     ('  const E = g.sd[1 - s];\n  let H = 0;','  const E = g.sd[1 - s];\n  if (o.burn) o.burn *= g.sd[s].b.fuo * E.b.pom;\n  if (o.ice) o.ice *= E.b.gel;\n  let H = 0;'),
+     ('hurt(g, u, dmg * (o.u || 0.75))','hurt(g, u, dmg * (o.u || 0.75) * E.b.cor)'),
+     ('S.e + DT * (g.trial','S.e + S.b.ene * DT * (g.trial'),
+     ('} else if (b.hp <= 0) hitB(g, S, c, r, 0);','} else if (b.hp <= 0) hitB(g, S, c, r, 0);\n        else if (S.b.rig && b.hp < b.max) b.hp = Math.min(b.max, b.hp + b.max * S.b.rig * DT);'),
+     ('v = TWR.r;','v = TWR.r * S.b.git;'),
+     ('hurt(g, t, TWR.dmg * S.k)','hurt(g, t, TWR.dmg * S.k * S.b.tor)'),
+     ('    if (u.sh > 0) u.sh -= DT;','    const B = g.sd[u.s].b, D = u.m * kDanno(g, u);\n    if (B.gua && (u.x - WW / 2) * dir < 0) u.hp = Math.min(u.max, u.hp + u.max * B.gua * DT);\n    if (u.sh > 0) u.sh -= DT;'),
+     ('dir * K.v * DT/','dir * K.v * B.vel * DT/'),
+     ('K.boom, K.dmg * u.m,','K.boom, K.dmg * D,'),('K.sp, K.dmg * u.m,','K.sp, K.dmg * D,'),('hurt(g, t, K.dmg * u.m)','hurt(g, t, K.dmg * D)'),('hitB(g, E, wall, r0, K.dmg * u.m)','hitB(g, E, wall, r0, K.dmg * D)'),
+     ('Math.max(1, p.y), K.rad, K.dmg * p.m','Math.max(1, p.y), K.rad * g.sd[p.s].b.rag, K.dmg * p.m'),
+     # salvataggio, mazzo, premi
+     ('tut: 0, at: 0, vm: 7','tut: 0, kx: [0, 0, 0], kl: {}, ke: CLASSI.map((l) => l[0][0]), at: 0, vm: 7'),
+     ('  o.stars=Object','  kFix(m, o);\n  o.stars=Object'),
+     ('const mine = (eq) => ({','const mine = (eq) => ({ kl: eq ? null : kMie(),'),
+     ('begin({ pl: [mine(), { deck: deck2,','begin({ pl: [mine(), { kl: first ? null : kBot(), deck: deck2,'),
+     ('(1 + arenaOf(me.tr) * 0.4))','(1 + arenaOf(me.tr) * 0.4) * (w.net ? 1 : bonus(kMie()).oro))'),
+     ('  save();\n  musica(tie || !win','  nws += kEsito(g, w, win);\n  save();\n  musica(tie || !win'),
+     ('<h3>Comandante</h3><div class="cgd">${thumbC(me.cmd)}</div>','${kStriscia()}<h3>Comandante</h3><div class="cgd">${thumbC(me.cmd)}</div>'),
+     (' film3:d=>showRoyalFilm',' classi:d=>{snd("tap");kPagina(d.s||0)},kusa:d=>{const c=KDI[d.k];if(!c||me.kx[c.s]<KPUNTI[c.i])return;me.ke[c.s]=me.ke[c.s]===d.k?"":d.k;save();snd("tap");const y=$("ov").scrollTop;kPagina(c.s);$("ov").scrollTop=y},\n film3:d=>showRoyalFilm'))
+    s=cambia(s,'const packFaces=',open(Q+'fonte/classi-menu.js',encoding='utf8').read()+'\nconst packFaces=')
+    open(p,'w',encoding='utf8').write(s)

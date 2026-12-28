@@ -30,15 +30,17 @@ cambia('if (slow > 30 && qual > 1) {','if (slow > 30 && qual > 1.25) {'); cambia
 cambia('Math.min(VW / (WW + 22), VH / 215)','Math.min((VW - 1.7 * Math.max(parent.TACCA||0, 0)) / (WW + 22), VH / 215)')
 h=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\)',lambda m:'var(--s'+m[1][0]+')',h)
 cambia('"I duelli funzionano solo aprendo il gioco su claude.ai con il tuo account."','"I duelli con gli amici non sono ancora attivi in questa versione."')
-cambia('</head>','<style>'+open(Q+'fonte/iphone.css').read()+'</style></head>')
+cambia('</head>','<style>'+open(Q+'fonte/iphone.css').read()+open(Q+'fonte/scena.css').read()+'</style></head>')
 cambia('Avvio troppo lento. Controlla la connessione o apri il gioco in una nuova scheda del browser.','Ci sta mettendo più del solito. Controlla la connessione.')
 # il codice sta in un file suo: il telefono lo compila una volta sola e lo tiene in memoria
-m=re.search(r'<script type="text/plain" id="sorgente">(.*?)</script>',h,re.S); open(O+'gioco.js','w',encoding='utf8').write(open(Q+'fonte/gioco-premium.js',encoding='utf8').read().replace('<h1>Castelli in Fiamme</h1>','<h1>'+NOME+'</h1>')); h=h[:m.start()]+h[m.end():]
+m=re.search(r'<script type="text/plain" id="sorgente">(.*?)</script>',h,re.S); open(O+'gioco.js','w',encoding='utf8').write(open(Q+'fonte/gioco-premium.js',encoding='utf8').read().replace('<h1>Castelli in Fiamme</h1>','<h1>'+NOME+'</h1>'));import aggiunte;aggiunte.applica(O); h=h[:m.start()]+h[m.end():]
 k=h.index('<script>\n const codice='); h=h[:k]+'<script src="gioco.js"></script>\n</body></html>\n'; open(O+'gioco.html','w',encoding='utf8').write(h)
 for f in ('index.html','manifest.webmanifest'):
     t=open(Q+'fonte/'+f,encoding='utf8').read()
     for a,b in (('Castelli<br>in Fiamme',NOME.replace(' ','<br>')),('Castelli in Fiamme',NOME),('content="Castelli"','content="'+NOME+'"'),('"short_name":"Castelli"','"short_name":"'+NOME+'"')): t=t.replace(a,b)
     open(O+f,'w',encoding='utf8').write(t)
+shutil.copytree(Q+'fonte/scene',O+'r/scene')
+for k in ('bruno','vela','cenere','nix','ondina'): os.remove(O+'r/'+k+'.mp4')
 L=Image.open('/home/user/castelli-cpp/dati/mondo/logo.png').convert('RGBA')
 for z in (180,192,512):
     B=Image.new('RGB',(z,z),(28,18,48)); d=Image.radial_gradient('L').resize((z,z)); B=Image.composite(Image.new('RGB',(z,z),(12,9,24)),Image.new('RGB',(z,z),(122,40,30)),d); l=L.copy(); l.thumbnail((int(z*.8),int(z*.8)),Image.LANCZOS); B.paste(l,((z-l.width)//2,(z-l.height)//2),l); B.save(O+'icona%d.png'%z,optimize=True)
