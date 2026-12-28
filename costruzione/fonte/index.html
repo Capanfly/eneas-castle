@@ -9,12 +9,13 @@
 #piano{position:fixed;inset:0;pointer-events:none;visibility:hidden}
 #margini{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #g{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#0c0918}
-#p{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 34%,#5a1f22,#0c0918 72%);transition:opacity .45s}
-#p.via{opacity:0;pointer-events:none}#p img{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 50px #ff5a1866}
-#p h1{font:400 clamp(38px,11vw,54px)/.95 N,sans-serif;margin:0;text-transform:uppercase;color:#ffe9b8}
-#p p{margin:0;max-width:330px;color:#d9d2ee}#p .n{font-size:15px;color:#aaa2c6}
+#p{position:fixed;inset:0;z-index:2;background:#0c0918;transition:opacity .45s;overflow:hidden}
+#p.via{opacity:0;pointer-events:none}#eroi{position:absolute;inset:0;width:100%;height:100%;display:block}
+.testi{position:absolute;left:0;right:0;bottom:0;display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:12px 16px;text-align:center;padding:0 24px calc(18px + env(safe-area-inset-bottom))}
+#p h1{width:100%;font:400 clamp(46px,14vw,76px)/.88 N,sans-serif;margin:0;text-transform:uppercase;color:#fff3d6;text-shadow:0 3px 0 #7a1c04,0 0 28px #ff6a1ccc,0 0 70px #ff3a10}
+#p p{margin:0;width:100%;color:#e6def5}#p .n{font-size:15px;text-shadow:0 1px 4px #000}
 #gioca{font:400 30px/1 N,sans-serif;border:0;border-radius:18px;color:#fff;padding:17px 54px 19px;background:linear-gradient(#ff6a3c,#e8362c);box-shadow:0 8px 30px #ff3a2055}
-#gioca:active{transform:scale(.97)}#b{width:min(260px,70vw);height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden}#b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ff6a2c);transition:width .2s}
+#gioca:active{transform:scale(.97)}#b{width:min(260px,70vw);height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden}#b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ff6a2c);transition:width .2s;box-shadow:0 0 14px #ff8a2c}
 .sc{display:inline-block;vertical-align:-4px;width:20px;height:20px}[hidden]{display:none!important}
 #metti{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border:1.5px solid #ffffff45;border-radius:14px;background:#ffffff14;color:#fff;font:600 17px/1.2 -apple-system,system-ui,sans-serif}#metti:active{background:#ffffff2b}#metti svg{width:22px;height:22px}
 #metti svg,.ico svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -24,14 +25,22 @@
 .ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#ffffff17;color:#7cc4ff}.ico svg{width:26px;height:26px}.ico img{width:46px;height:46px;border-radius:12px;display:block}
 #avviso{margin:14px 0;font-size:15px;color:#d9d2ee}#capito{width:100%;min-height:50px;border:0;border-radius:14px;background:linear-gradient(#ff6a3c,#e8362c);color:#fff;font:400 21px N,sans-serif}
 /* con l'app aperta in verticale anche l'attesa e' gia' orizzontale */
-.gira #p{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:12px 60px}
-@media(max-height:460px){#guida{align-items:center}#guida h2{font-size:23px;margin-bottom:10px}#guida>div{padding:12px 16px;width:min(100%,780px)}#guida{padding-top:6px;padding-bottom:6px}#passi{gap:8px 16px;grid-template-columns:1fr 1fr}#passi li{font-size:15px;line-height:1.22}.ico,.ico img{width:38px;height:38px}#avviso{margin:7px 0;font-size:14px;line-height:1.25}#capito{min-height:44px}#guida h2{margin-bottom:7px}#p{flex-flow:row wrap;gap:10px 22px;align-content:center}#p img{width:84px;height:84px;border-radius:20px}#p h1{font-size:40px}#p p{max-width:none;width:100%}#gioca{font-size:24px;padding:13px 40px 15px}}
-.gira #p img{width:96px;height:96px}
+.gira #p{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}.gira #p h1{font-size:clamp(40px,14.5vw,60px)}.gira #p h1 br{display:none}.gira .testi{gap:8px 14px;padding-bottom:26px}
+@media(max-height:460px){#guida{align-items:center}#guida h2{font-size:23px;margin-bottom:10px}#guida>div{padding:12px 16px;width:min(100%,780px)}#guida{padding-top:6px;padding-bottom:6px}#passi{gap:8px 16px;grid-template-columns:1fr 1fr}#passi li{font-size:15px;line-height:1.22}.ico,.ico img{width:38px;height:38px}#avviso{margin:7px 0;font-size:14px;line-height:1.25}#capito{min-height:44px}#guida h2{margin-bottom:7px}#p h1{font-size:clamp(40px,14.5vh,60px)}#p h1 br{display:none}#p .n:not(.su){display:none}.testi{gap:9px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#gioca{font-size:24px;padding:13px 40px 15px}}
 </style></head><body><div id="piano"></div><div id="margini"></div>
-<div id="p"><img src="icona180.png" alt=""><h1>Castelli<br>in Fiamme</h1>
-<button id="gioca" hidden>Gioca</button><button id="metti" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="3.500"/><path d="M12 8v7M8.500 11.500h7"/></svg>Metti nella schermata Home</button><div id="b" hidden><i></i></div><p class="n" id="n">Si gioca tenendo il telefono di lato.</p></div>
+<div id="p"><canvas id="eroi" aria-hidden="true"></canvas><div class="testi"><h1>Castelli<br>in Fiamme</h1>
+<button id="gioca" hidden>Gioca</button><button id="metti" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="3.500"/><path d="M12 8v7M8.500 11.500h7"/></svg>Metti nella schermata Home</button><div id="b" hidden><i></i></div><p class="n" id="n">Si gioca tenendo il telefono di lato.</p></div></div>
 <div id="guida" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><h2 id="gt">Metti il gioco nella Home</h2><ol id="passi"></ol><p id="avviso"></p><button id="capito">Ho capito</button></div></div>
 <script>
+// i cinque comandanti: disegnati a parte se il telefono lo permette, altrimenti nella pagina
+const EROI_=(()=>{const p=document.getElementById('p');let tela=document.getElementById('eroi'),manda=()=>{},w=null,ultimo={permessi:0},pieno,arrivati;const tutti=new Promise(r=>pieno=r),pronti=new Promise(r=>arrivati=r),calma=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const misura=()=>{const W=p.clientWidth,H=p.clientHeight,t=p.querySelector('.testi');if(W)manda({w:W,h:H,dpr:devicePixelRatio||1,riga:Math.max(.45,1-(t.offsetHeight+6)/H)})};
+ const dice=m=>{if(m.pronti)arrivati();if(m.tutti)pieno();if(m.no)pagina()};
+ const pronto=()=>{misura();manda(ultimo)};
+ function pagina(){const n=tela.cloneNode();tela.replaceWith(n);tela=n;w=null;const s=document.createElement('script');s.src='apertura.js';s.onload=()=>{let A=null;try{A=Apertura(tela,dice,calma,'./')}catch{}if(A){manda=A;pronto()}else{tela.hidden=true;p.style.background='#1a0d22 url(r/eroi/bruno.webp) center 20%/auto 115% no-repeat';pieno();arrivati()}};s.onerror=()=>{pieno();arrivati()};document.head.append(s)}
+ try{const o=tela.transferControlToOffscreen();w=new Worker('apertura.js');w.onmessage=e=>dice(e.data);w.onerror=()=>pagina();w.postMessage({tela:o,calma},[o]);manda=m=>w&&w.postMessage(m);pronto()}catch{pagina()}
+ new ResizeObserver(misura).observe(p);new ResizeObserver(misura).observe(p.querySelector('.testi'));
+ return{tutti,pronti,di(m){Object.assign(ultimo,m);manda(m)},chiudi(){manda({chiudi:1});const x=w;setTimeout(()=>x&&x.terminate(),200)}}})();
 (()=>{const $=i=>document.getElementById(i),D=document.documentElement;let G=null,partito=false;window.TACCA=0;
 const app=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
 // il gioco sta in un riquadro sempre orizzontale: se il telefono e' in piedi si gira il riquadro, non il gioco
@@ -52,11 +61,13 @@ function scorri(d){let e=null,y0=0,s0=0,y=0,v=0,t=0,mio=false,r=0;
  d.addEventListener('touchend',()=>{if(!e||!mio)return;const n=e;let u=performance.now();e=null;(function via(z){const k=Math.min(40,z-u||16);u=z;n.scrollTop+=v*k;v*=Math.pow(.996,k);if(Math.abs(v)>.03)r=requestAnimationFrame(via)})(u)},{passive:true});
  d.addEventListener('click',a=>{if(mio){mio=false;a.stopPropagation();a.preventDefault()}},true)}
 const primi=['gioco.html','gioco.js'];
-async function avvia(){if(partito)return;partito=true;$('gioca').hidden=$('metti').hidden=true;$('b').hidden=false;$('n').textContent='Carico il gioco';misura();const bar=$('b').firstChild;let q=4;bar.style.width=q+'%';
+async function avvia(){if(partito)return;partito=true;$('gioca').hidden=$('metti').hidden=true;$('b').hidden=false;$('n').textContent='Carico il gioco';$('n').classList.add('su');misura();const bar=$('b').firstChild;let q=4;bar.style.width=q+'%';
  try{for(const f of primi){const r=await fetch(f);if(!r.ok)throw 0;await r.arrayBuffer();q+=28;bar.style.width=q+'%'}}catch{$('n').textContent='Connessione assente. Controlla internet e tocca Gioca.';$('gioca').hidden=false;$('b').hidden=true;partito=false;return}
  G=document.createElement('iframe');G.id='g';G.allow='autoplay; fullscreen';G.src='gioco.html';G.addEventListener('load',()=>{const d=G.contentDocument;misura();for(const e of['gesturestart','dblclick','contextmenu'])d.addEventListener(e,x=>x.preventDefault());d.addEventListener('touchend',sveglio,{passive:true});scorri(d);});document.body.appendChild(G);misura();
- const t0=Date.now(),t=setInterval(()=>{let d=null;try{d=G.contentDocument}catch{}const fatto=d&&d.getElementById('app')&&!d.getElementById('ld');q+=(96-q)*.06;bar.style.width=q+'%';
-  if(fatto){clearInterval(t);bar.style.width='100%';misura();setTimeout(()=>{$('p').classList.add('via');setTimeout(()=>$('p').remove(),500)},250);sveglio();try{navigator.storage.persist()}catch{}if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>setTimeout(()=>r.active&&r.active.postMessage('tutto'),4000))}
+ const t0=Date.now(),t=setInterval(()=>{let d=null;try{d=G.contentDocument}catch{}const fatto=d&&d.getElementById('app')&&!d.getElementById('ld');q+=(96-q)*.06;bar.style.width=q+'%';EROI_.di({permessi:app?Math.max(2,Math.ceil(q/20)):5,verso:q/100*.6});
+  if(fatto){clearInterval(t);bar.style.width='100%';misura();EROI_.di({permessi:5,verso:1});
+   // da app si lasciano finire le cinque accensioni; un tocco fa entrare subito
+   const tocco=new Promise(r=>$('p').addEventListener('pointerdown',r,{once:true}));Promise.race([app?EROI_.tutti:Promise.resolve(),tocco,new Promise(r=>setTimeout(r,4500))]).then(()=>{EROI_.di({fine:1});setTimeout(()=>{$('p').classList.add('via');setTimeout(()=>{EROI_.chiudi();$('p').remove()},500)},300)});sveglio();try{navigator.storage.persist()}catch{}if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>setTimeout(()=>r.active&&r.active.postMessage('tutto'),4000))}
   else if(Date.now()-t0>45000){clearInterval(t);$('n').textContent='Il gioco non è partito. Chiudi e riapri.'}},120)}
 // quando esce una versione nuova il gioco si aggiorna da solo, ma mai a meta' battaglia
 if('serviceWorker'in navigator){const avevo=!!navigator.serviceWorker.controller;let nuova=false;
@@ -80,5 +91,5 @@ window.INSTALLA=async()=>{
  $('avviso').textContent=ios?'Fallo prima di giocare: su iPhone l’app riparte da zero, i progressi fatti nel browser non passano.':'';
  $('guida').hidden=false;$('capito').focus({preventScroll:true})};
 $('metti').onclick=window.INSTALLA;$('capito').onclick=()=>$('guida').hidden=true;$('guida').onclick=e=>{if(e.target===$('guida'))$('guida').hidden=true};
-$('gioca').onclick=avvia;if(app)avvia();else{$('gioca').hidden=false;$('metti').hidden=false}misura()})()
+$('gioca').onclick=avvia;if(app){$('b').hidden=false;$('n').textContent='Carico il gioco';$('n').classList.add('su');EROI_.di({permessi:2});Promise.race([EROI_.pronti,new Promise(r=>setTimeout(r,1800))]).then(avvia)}else{$('gioca').hidden=false;$('metti').hidden=false;EROI_.di({permessi:5})}misura()})()
 </script></body></html>

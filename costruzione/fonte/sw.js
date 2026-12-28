@@ -1,6 +1,6 @@
 // tiene il gioco sul telefono: dopo la prima volta parte anche senza internet
 const V='castelli-__V__',F=__F__;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','gioco.html','gioco.js','nero.woff2'].map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','gioco.html','gioco.js','apertura.js','nero.woff2'].map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('castelli-')&&k!==V)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data!=='tutto')return;e.waitUntil((async()=>{const c=await caches.open(V);let n=0;const giu=async f=>{try{if(!await c.match(f)){const r=await fetch(f,{cache:'no-cache'});if(r.ok)await c.put(f,r)}n++}catch{}if(n%20===0||n===F.length)e.source.postMessage({n,di:F.length})};const q=F.slice();await Promise.all([0,1,2,3].map(async()=>{while(q.length)await giu(q.shift())}))})())});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith((async()=>{
