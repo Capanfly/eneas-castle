@@ -45,6 +45,7 @@ L=Image.open('/home/user/castelli-cpp/dati/mondo/logo.png').convert('RGBA')
 for z in (180,192,512):
     B=Image.new('RGB',(z,z),(28,18,48)); d=Image.radial_gradient('L').resize((z,z)); B=Image.composite(Image.new('RGB',(z,z),(12,9,24)),Image.new('RGB',(z,z),(122,40,30)),d); l=L.copy(); l.thumbnail((int(z*.8),int(z*.8)),Image.LANCZOS); B.paste(l,((z-l.width)//2,(z-l.height)//2),l); B.save(O+'icona%d.png'%z,optimize=True)
 shutil.copy(S+'c3d/font/1.woff2',O+'nero.woff2')
+import subprocess; subprocess.run([sys.executable,Q+'volume/monta.py',O],check=True)
 F=[]; T=0
 for r,_,x in os.walk(O):
     for y in x: p=os.path.relpath(os.path.join(r,y),O); F.append(p); T+=os.path.getsize(O+p)
