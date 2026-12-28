@@ -10,7 +10,7 @@ function caFaccia(k,s,foil){
  const p=(async()=>{
   const T=TC[k],K=CARDS[k],C=CMD[k],q=T.q,E=EL[T.e].c,c=me.c[k],m=K?ML((c?c.l:1)+s-1):1,nuova=()=>{const c=mk(1024,1024),g=c.getContext('2d');g.setTransform(1024/CA_W,0,0,1024/CA_H,0,0);return[c,g]};
   const [im,er]=await Promise.all([caImg(art(k,s,true)),C&&s===3?caMat('eroi/'+k).catch(()=>null):null,document.fonts.load('900 60px SX').catch(()=>{})]);
-  const [arte,ga]=nuova(),[st,g]=nuova(),[la,l]=nuova();caCopri(ga,im);let eroe=null;if(er){const [e,ge]=nuova();caCopri(ge,er);eroe=e}
+  const [arte,ga]=nuova(),[st,g]=nuova(),[la,l]=nuova();const alto=/^(scudiero|lanciere|tamburino|ronin)$/.test(k),Bo=[34,30,20,0][q];if(alto)ga.drawImage(im,Bo,Bo,CA_W-2*Bo,(CA_W-2*Bo)*(im.naturalHeight||im.height)/(im.naturalWidth||im.width));else caCopri(ga,im);let eroe=null;if(er){const [e,ge]=nuova();caCopri(ge,er);eroe=e}
   l.fillStyle=foil?'#00b000':q>1?'#008c00':'#000';l.fillRect(0,0,CA_W,CA_H);
   const grad=(x,y,u,v,cs)=>{const a=g.createLinearGradient(x,y,u,v);cs.forEach((s,i)=>a.addColorStop(i/(cs.length-1),s));return a},rr=(q,x,y,w,h,r)=>{q.beginPath();q.roundRect(x,y,w,h,r)};
   const MET=[['#efe6d2','#d8ccb2','#f3ecdc'],['#f4fbff','#7fb4e6','#e2f3ff','#4c86c6','#d9efff'],['#ffd9f4','#b48cff','#9fe6ff','#ffc9ee','#a78bff'],['#fff4c4','#d89a2c','#fff0b0','#a8671a','#ffe390','#fff6d0']][q],met=grad(0,0,CA_W,CA_H,MET),B=[34,30,20,0][q];

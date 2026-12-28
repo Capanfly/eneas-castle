@@ -80,6 +80,9 @@ def applica(O):
     s=cambia(s,' film3:d=>showRoyalFilm',' inmano:()=>cartaPiena(VC.k,VC.s,!!me.c[VC.k]?.h,VC.s>stg(VC.k)),\n film3:d=>showRoyalFilm')
     s=cambia(s,"[['CASTELLI',452,72],['IN FIAMME',525,82]]","[['ENEA’S',452,78],['CASTLE',528,88]]")
     # ricerca dell'avversario
+    # le quattro truppe nuove entrano solo quando ci sono tutti i disegni (3 carte + 3 figure ciascuna)
+    import truppe_nuove as TN
+    if all(os.path.exists(Q+'fonte/truppe/'+d+k+str(i)+'.webp') for d in('','actors/') for k in TN.NUOVE for i in(1,2,3)): s=TN.grafica(TN.regole(s,cambia),cambia)
     # economia: evolvere costa monete, salire di livello e di stadio e' piu' lento
     s=cambia(s,'GOLD = [0, 0, 30, 70, 150, 280, 480, 800, 1300, 2e3, 3e3], CGOLD = [0, 0, 120, 260, 500, 900, 1500, 2400, 3600, 5200, 7500]','GOLD = [0, 0, 40, 90, 190, 350, 600, 1e3, 1600, 2500, 3800], CGOLD = [0, 0, 160, 340, 650, 1200, 2e3, 3100, 4700, 6800, 9800]')
     s=cambia(s,'{ l: 3, w: 5, cw: 8 }, { l: 6, w: 20, cw: 30 }]','{ l: 4, w: 12, cw: 15, g: [400, 600, 900, 1300], cg: 1e3 }, { l: 7, w: 40, cw: 50, g: [3e3, 4e3, 5500, 7e3], cg: 6e3 }], evCosto = (k) => { const E = EVO[stg(k) + 1]; return E ? CMD[k] ? E.cg : E.g[TC[k].q] : 0; }')

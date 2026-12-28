@@ -68,7 +68,11 @@ const CARDS = {
   grappolo: { n: "Grappolo", c: 4, a: 3, shot: 1, dmg: 88, rad: 14, split: 5, d: "Si divide in 5 nel punto pi\xF9 alto" },
   curatrice: { n: "Curatrice", c: 3, a: 3, num: 1, hp: 250, dmg: 14, cd: 1, r: 40, v: 25, heal: 42, d: "Cura le truppe vicine" },
   trivella: { n: "Trivella", c: 4, a: 4, shot: 1, dmg: 150, rad: 5, drill: 6, d: "Attraversa fino a 6 blocchi" },
-  falena: { n: "Falena", c: 4, a: 4, num: 1, hp: 270, dmg: 62, cd: 1, r: 14, v: 38, fly: 1, air: 1, d: "Vola, solo chi tira la raggiunge" }
+  falena: { n: "Falena", c: 4, a: 4, num: 1, hp: 270, dmg: 62, cd: 1, r: 14, v: 38, fly: 1, air: 1, d: "Vola, solo chi tira la raggiunge" },
+  scudiero: { n: "Scudiero", c: 3, a: 1, num: 1, hp: 640, dmg: 30, cd: 1.1, r: 12, v: 27, guard: 48, d: "Ferma frecce e magie dirette a chi gli sta dietro" },
+  lanciere: { n: "Lancieri", c: 3, a: 2, num: 2, hp: 132, dmg: 36, cd: 1.1, r: 23, v: 31, big: 2.6, d: "Fanno danni enormi alle truppe grandi" },
+  tamburino: { n: "Tamburino", c: 3, a: 3, num: 1, hp: 330, dmg: 0, cd: 0.8, r: 0, v: 32, drum: 1.4, d: "Le truppe vicine sono più veloci" },
+  ronin: { n: "Ronin", c: 4, a: 4, num: 1, hp: 300, dmg: 65, cd: 1.1, r: 17, v: 35, par: 6, arc: 13, d: "Para i colpi e falcia chi ha davanti" }
 };
 const CK = Object.keys(CARDS);
 const CMD = {
@@ -231,8 +235,26 @@ function power(g, s) {
     S.h = Math.min(S.hm, S.h + S.hm * 0.24);
   }
 }
+// chi porta lo scudo copre i compagni a terra che gli stanno dietro
+function copre(g, t) {
+  if (CARDS[t.k].fly || CARDS[t.k].guard) return t;
+  const dir = t.s ? -1 : 1;
+  let b = t, v = 1e9;
+  for (const o of g.u) {
+    const d = (o.x - t.x) * dir, G = CARDS[o.k].guard;
+    if (G && o.s === t.s && o.hp > 0 && !(o.ice > 0) && d > -6 && d < G && d < v) v = d, b = o;
+  }
+  return b;
+}
+const ritmo = (g, u) => CARDS[u.k].drum ? 1 : g.u.reduce((v, o) => CARDS[o.k].drum && o.s === u.s && o.hp > 0 && !(o.ice > 0) && Math.abs(o.x - u.x) < 62 ? Math.max(v, CARDS[o.k].drum) : v, 1);
 function hurt(g, u, n) {
   if (u.sh > 0 || u.hp <= 0) return;
+  if (CARDS[u.k].par && n > 15 && !(u.ice > 0) && g.t >= (u.pr || 0)) {
+    u.pr = g.t + CARDS[u.k].par * TPS;
+    u.cd = Math.min(u.cd, 0.1);
+    g.ev.push({ t: "par", x: u.x, y: u.y + 12, s: u.s });
+    return;
+  }
   n *= g.sd[1 - u.s].b.cac;
   charge(g, 1 - u.s, Math.min(n, u.hp) / u.m);
   u.hp -= n;
@@ -420,8 +442,9 @@ function step(g, cmds) {
       if (t) {
         w.cd = TWR.cd;
         w.at = g.t;
-        g.ev.push({ t: "bolt", k: "torre", x, y: (w.y + 0.7) * CELL, a: t.x, b: t.y + 9 });
-        hurt(g, t, TWR.dmg * S.k * S.b.tor);
+        const q = copre(g, t);
+        g.ev.push({ t: "bolt", k: "torre", x, y: (w.y + 0.7) * CELL, a: q.x, b: q.y + 9 });
+        hurt(g, q, TWR.dmg * S.k * S.b.tor * (q === t ? 1 : 0.6));
       }
     }
   }
@@ -440,7 +463,15 @@ function step(g, cmds) {
       u.ice -= DT;
       continue;
     }
-    u.cd -= DT;
+    const R = ritmo(g, u);
+    u.cd -= DT * R;
+    if (K.drum && u.cd <= 0) {
+      u.cd = K.cd;
+      if (g.u.some((o) => o !== u && o.s === u.s && o.hp > 0 && !CARDS[o.k].decay && Math.abs(o.x - u.x) < 62)) {
+        u.at = g.t;
+        g.ev.push({ t: "drum", x: u.x, y: 10, s: u.s });
+      }
+    }
     if (K.heal && u.cd <= 0) {
       let n = 0;
       for (const o of g.u) if (o !== u && o.s === u.s && o.hp > 0 && o.hp < o.max && Math.abs(o.x - u.x) < 58 && !CARDS[o.k].decay) {
@@ -462,6 +493,7 @@ function step(g, cmds) {
         t = o;
       }
     }
+    if (t && K.r > 30 && !K.sp) t = copre(g, t);
     let wall = -1, wd = 1e9;
     if (!t) for (let c = COLS - 1; c >= 0; c--) {
       const l = E.col[c];
@@ -473,7 +505,7 @@ function step(g, cmds) {
       }
       if (wall >= 0) break;
     }
-    if (t || wall >= 0 && wd <= K.r) {
+    if (!K.drum && (t || wall >= 0 && wd <= K.r)) {
       if (u.cd > 0) continue;
       u.cd = K.cd;
       u.at = g.t;
@@ -487,13 +519,17 @@ function step(g, cmds) {
       if (K.r > 30) g.ev.push({ t: "bolt", k: u.k, x: u.x, y: u.y + 12, a: X, b: Y });
       else g.ev.push({ t: "hit", x: (u.x + X) / 2, y: u.y + 10 });
       if (K.sp) blast(g, u.s, X, Y, K.sp, K.dmg * D, { burn: K.burn, u: 1 });
-      else if (t) hurt(g, t, K.dmg * D);
+      else if (t) {
+        const H = CARDS[t.k], n = K.dmg * D * (K.big && H.hp >= 400 && !H.decay ? K.big : 1) * (K.r > 30 && H.guard ? 0.6 : 1);
+        if (K.arc) for (const o of g.u) if (o !== t && o.s !== u.s && o.hp > 0 && !(CARDS[o.k].fly && !K.air) && (o.x - u.x) * dir > -6 && (o.x - u.x) * dir < K.r + K.arc) hurt(g, o, n * 0.7);
+        hurt(g, t, n);
+      }
       else hitB(g, E, wall, r0, K.dmg * D);
     } else {
-      const lead = K.heal && g.u.some((o) => o !== u && o.s === u.s && o.hp > 0 && !CARDS[o.k].heal && !CARDS[o.k].decay && (o.x - u.x) * dir > -40 && (o.x - u.x) * dir < 24);
+      const lead = (K.heal || K.drum) && g.u.some((o) => o !== u && o.s === u.s && o.hp > 0 && !CARDS[o.k].heal && !CARDS[o.k].drum && !CARDS[o.k].decay && (o.x - u.x) * dir > -40 && (o.x - u.x) * dir < 24);
       if (!lead && (u.x - WW / 2) * dir < WW / 2 - X0 - CELL / 2) {
         const slope=K.fly?0:Math.max(0,floorAt(g,u.x+dir*4)-floorAt(g,u.x));
-        u.x += dir * K.v * B.vel * DT/(1+slope*.16);
+        u.x += dir * K.v * B.vel * R * DT/(1+slope*.16);
         u.mv = g.t;
       }
     }
@@ -623,7 +659,13 @@ function bot(g, s, k) {
       a = ["p", i];
     } else {
       const t = near.sort((p, q) => Math.abs(p.x - home2) - Math.abs(q.x - home2))[0];
-      if (t) {
+      if (K.drum) {
+        const o = mine2.filter((u) => !CARDS[u.k].decay && !CARDS[u.k].drum);
+        if (o.length < 2) continue;
+        v += 0.5 + o.length * 0.2;
+        a = ["p", i, Math.round(o.reduce((q, u) => q + u.x, 0) / o.length - dir * 20)];
+      } else if (t) {
+        if (K.big && CARDS[t.k].hp >= 400) v += 0.8;
         if (K.siege) v -= 0.5;
         else v += 1.4;
         if (CARDS[t.k].fly && !K.air) v -= 1.2;
@@ -13353,7 +13395,7 @@ function img(k) {
     i.onload = () => {
       i.ok = 1;
     };
-    i.onerror=()=>{i.failed=true};i.src = WR[k];
+    i.onerror=()=>{i.failed=true};if(WR[k])i.src = WR[k];else i.failed=true;
   }
   return i;
 }
@@ -13407,6 +13449,10 @@ const castInfo={
  piromante:['Fuoco ad area','#9f211e','#b22f25','#a42516',1,.92,.6],
  curatrice:['Guarigione','#d06186','#6872c6','#b7ccef',.96,.79,.42],
  falena:['Assalto aereo','#383ab6','#3d40af','#603bab',.81,.8,1],
+ scudiero:['Copertura','#2546a8','#2746b3','#1d2c66',.98,1.06,.5],
+ lanciere:['Contro i giganti','#2856a4','#204b9b','#23407e',.96,.8,1.3],
+ tamburino:['Ritmo di guerra','#274fae','#274fae','#2b2f66',.92,.92,.6],
+ ronin:['Parata e fendente','#2b4a94','#24418c','#1f2f63',1,.88,1.5],
  barricata:['Difesa','#633219','#284d91','#773222',.91,1,0]
 };
 const castKeys=Object.keys(castInfo),bodies={},bones=new WeakMap(),tauR=2*Math.PI;
@@ -13491,13 +13537,13 @@ function drawBody(c,k,st,H,d,team=0){
  }
  if(k==='barricata'){c.rotate(-.05*ouch);const W=Math.min(115,86*w);c.drawImage(im,-W*.5,-W/w,W,W/w);c.restore();return true}
  const rstep=Math.sin(phase),stride=Math.cos(phase*2),lean=.13*run+.24*hit*drive-.15*prep-.16*ouch+.31*bow;
- const heavy=k==='gigante'||k==='bruno'||k==='predone',robe=['piromante','cenere','curatrice','ondina'].includes(k);
+ const heavy=k==='gigante'||k==='bruno'||k==='predone',robe=['piromante','cenere','curatrice','ondina','ronin'].includes(k);
  const air=hero?unitTime(d.flight??Math.max(0,(d.dy||0)/13)):0;
  const sway=run*Math.sin(phase*2)*.034+.058*hit-.032*prep+.009*wave;
  const bulk=(heavy?1.12:1)*(.78+.22*mass);
  const hipY=-(heavy?48:50)+run*(2.45*Math.cos(2*phase)+1.2)+prep*5+ouch*3+hit*2+9*bow+wave*.46;
  const hipX=hit*5.45*drive-prep*3.5-ouch*4+run*rstep*.95;
- const style=({bruno:[1,3,3],vela:[1,2,4],cenere:[1,1,1],nix:[1,2,2],ondina:[1,2,4],predone:[1,2,2],arciera:[1,2,4],gigante:[1,2,2],zappatore:[1,1,2],ladro:[1,1,2],piromante:[1,1,3],curatrice:[4,4,4]})[k][st-1];
+ const style=({bruno:[1,3,3],vela:[1,2,4],cenere:[1,1,1],nix:[1,2,2],ondina:[1,2,4],predone:[1,2,2],arciera:[1,2,4],gigante:[1,2,2],zappatore:[1,1,2],ladro:[1,1,2],piromante:[1,1,3],curatrice:[4,4,4]}[k]||[1,2,2])[st-1];
  const boot=bodyOf(k+'boot',st),thigh=bodyOf(k+'thigh',st),belt=bodyOf(k+'Coat',st);
  const dark='#151223',lining=style===4?'#575270':style===1?'#402834':'#24203c';
  c.save();c.translate(hipX,hipY);c.rotate(sway);
@@ -13546,9 +13592,9 @@ function drawBody(c,k,st,H,d,team=0){
   c.drawImage(belt,-bw*.65,-7,bw,bh);c.restore();
  }
  c.rotate(angle-sway);
- const h=Math.min(heavy?57:55,(hero?87:84)/w),b=h*w,anchor=bodyAnchor[k+st]??.5;
+ const giu=bodyGiu[k+st],h=giu===undefined?Math.min(heavy?57:55,(hero?87:84)/w):Math.min(57/(1-giu),92/w),b=h*w,anchor=bodyAnchor[k+st]??.5;
  c.scale(1-.038*run*rstep-.055*prep+.05*hit,1+wave*.016);
- const X=-anchor*b,Y=4-h,drag=11+rstep*run*3+hit*7+Math.sin(4*t)*3;
+ const X=-anchor*b,Y=4-h*(1-(giu||0)),drag=11+rstep*run*3+hit*7+Math.sin(4*t)*3;
  if(k==='bruno'||k==='vela'||k==='cenere'&&st>1){
    const shade=k==='bruno'?['','#203728','#6d2023','#9a2919'][st]:k==='vela'?['','#213b6b','#1d3156','#39445e'][st]:'#622222';
    const edge=k==='vela'?'#9fa9cb':'#d99a45';
@@ -13564,8 +13610,8 @@ function drawBody(c,k,st,H,d,team=0){
    c.lineTo(X+18,Y+h-5);c.lineTo(X+24,Y+h+1);c.lineTo(X+b+1,Y+h+1);c.closePath();c.clip()
  }
  // The loose sides end above the waist while the center overlaps the belt.
- c.beginPath();c.moveTo(X-1,Y-1);c.lineTo(X+b+1,Y-1);
- c.lineTo(X+b+1,-5);c.lineTo(b*.32,-3);c.lineTo(b*.22,1);c.quadraticCurveTo(0,4,-b*.21,1);c.lineTo(-b*.3,-4);c.lineTo(X-1,-1);c.closePath();c.clip();
+ if(giu===undefined){c.beginPath();c.moveTo(X-1,Y-1);c.lineTo(X+b+1,Y-1);
+ c.lineTo(X+b+1,-5);c.lineTo(b*.32,-3);c.lineTo(b*.22,1);c.quadraticCurveTo(0,4,-b*.21,1);c.lineTo(-b*.3,-4);c.lineTo(X-1,-1);c.closePath();c.clip()}
  c.drawImage(im,X,Y,b,h);
  c.restore();return true
 }
@@ -13605,6 +13651,7 @@ function castDraw(c,k,st,H,d,team=0){
    c.beginPath();c.strokeStyle=i===1?'#fff5cd':spell?(k==='curatrice'?'#86ffbb':k==='piromante'?'#ff8b27':tone):light;
    c.lineWidth=(i===1?1.5:3.1)*hit;
    if(spell)c.ellipse(19,-51,21+i*7,8+i*7,t+i*.8,t,t+5);
+   else if(k==='tamburino')c.ellipse(14,-50,(1.35-hit)*30+i*11,(1.35-hit)*26+i*9,0,-1.25,1.25);
    else if(bow){c.moveTo(14,-66+i*4);c.lineTo(24+45*hit,-70+i*5)}
    else c.ellipse(5,-48,45+i*5,41+i*5,.25,-2.14+hit*.95,-1+hit*2.3);
    c.stroke()
@@ -13680,7 +13727,9 @@ function liteTerrain(c){
  c.fillStyle='#f9c5729a';c.fillRect(-300,0,1080,.7);c.fillRect(-300,17.2,1080,.65);
  const shade=c.createLinearGradient(0,18,0,90);shade.addColorStop(0,'#1b1423ce');shade.addColorStop(1,'#0c1026ef');c.fillStyle=shade;c.fillRect(-300,18,1080,540)
 }
-const bodyAnchor={bruno1:.47,bruno2:.46,bruno3:.52,vela1:.53,vela2:.53,vela3:.52,cenere1:.62,cenere2:.61,cenere3:.66,nix1:.51,nix2:.5,nix3:.53,ondina1:.52,ondina2:.54,ondina3:.5,predone1:.53,predone2:.51,predone3:.57,arciera1:.49,arciera2:.48,arciera3:.48,gigante1:.57,gigante2:.55,gigante3:.5,ladro1:.49,ladro2:.52,ladro3:.53,curatrice1:.58,curatrice2:.53,curatrice3:.62,piromante1:.54,piromante2:.54,piromante3:.48};
+// quanta figura sta sotto la cintura (lance, trecce, scudi)
+const bodyGiu={lanciere1:0.194,ronin1:0.025,scudiero1:0.098,tamburino1:0.012,lanciere2:0.156,ronin2:0.016,scudiero2:0.084,tamburino2:0.008,lanciere3:0.155,ronin3:0.062,scudiero3:0.095,tamburino3:0.019};
+const bodyAnchor={lanciere1:0.512,ronin1:0.529,scudiero1:0.418,tamburino1:0.457,lanciere2:0.51,ronin2:0.499,scudiero2:0.506,tamburino2:0.464,lanciere3:0.438,ronin3:0.415,scudiero3:0.422,tamburino3:0.483,bruno1:.47,bruno2:.46,bruno3:.52,vela1:.53,vela2:.53,vela3:.52,cenere1:.62,cenere2:.61,cenere3:.66,nix1:.51,nix2:.5,nix3:.53,ondina1:.52,ondina2:.54,ondina3:.5,predone1:.53,predone2:.51,predone3:.57,arciera1:.49,arciera2:.48,arciera3:.48,gigante1:.57,gigante2:.55,gigante3:.5,ladro1:.49,ladro2:.52,ladro3:.53,curatrice1:.58,curatrice2:.53,curatrice3:.62,piromante1:.54,piromante2:.54,piromante3:.48};
 function liteFort(c,g,S,blue,t){
  const cs=g.pl[S.s].cs||0,wall=cutC('corpo'+cs,!blue),tower=cutC('torre'+cs,!blue),post=cutC('torretta'+cs,!blue),fire=cutC(blue?'vampa_blu':'vampa_fuoco');
  if(!wall||!tower||!post||!fire)return false;
@@ -15359,6 +15408,19 @@ Object.assign(CART, {
   falena1: risorsa("./a268b7fdebdca5371.jpeg"),
   falena2: risorsa("./a5f42a61818d45afa.jpeg"),
   falena3: risorsa("./a344e18395808038a.jpeg"),
+  scudiero1: risorsa("./truppe/scudiero1.webp"),
+  scudiero2: risorsa("./truppe/scudiero2.webp"),
+  scudiero3: risorsa("./truppe/scudiero3.webp"),
+  lanciere1: risorsa("./truppe/lanciere1.webp"),
+  lanciere2: risorsa("./truppe/lanciere2.webp"),
+  lanciere3: risorsa("./truppe/lanciere3.webp"),
+  tamburino1: risorsa("./truppe/tamburino1.webp"),
+  tamburino2: risorsa("./truppe/tamburino2.webp"),
+  tamburino3: risorsa("./truppe/tamburino3.webp"),
+  ronin1: risorsa("./truppe/ronin1.webp"),
+  ronin2: risorsa("./truppe/ronin2.webp"),
+  ronin3: risorsa("./truppe/ronin3.webp"),
+
   barricata1: risorsa("./a18f7296b63cf4253.jpeg"),
   barricata2: risorsa("./a0dc2ec889ac00cee.jpeg"),
   barricata3: risorsa("./a5c0039abc6f741b6.jpeg"),
@@ -15412,6 +15474,10 @@ const TC = {
   curatrice: { q: 2, e: "luce", h: "halo", s: ["Curatrice", "Sacerdotessa", "Angelo dell'Alba"], f: "Dove passa lei, il dolore dimentica la strada." },
   trivella: { q: 3, e: "tuono", h: "horn", s: ["Trivella", "Scavatore Tonante", "Verme d'Acciaio"], f: "Sotto ogni muro c'\xE8 un modo per entrare." },
   falena: { q: 3, e: "ombra", h: "crown", s: ["Falena", "Falena Lunare", "Regina della Notte"], f: "Beve la luce delle torri, una alla volta." },
+  scudiero: { q: 0, e: "acciaio", h: "plume", s: ["Scudiero", "Guardia del Re", "Bastione del Leone"], f: "Dietro di lui c'è sempre posto." },
+  lanciere: { q: 0, e: "natura", h: "horn", s: ["Lanciere", "Lame Danzanti", "Stirpe del Drago"], f: "Più è grande, più è facile da colpire." },
+  tamburino: { q: 2, e: "tuono", h: "horn", s: ["Tamburino", "Battito di Guerra", "Signore dei Tuoni"], f: "Un colpo per il cuore, uno per i piedi." },
+  ronin: { q: 3, e: "marea", h: "plume", s: ["Ronin", "Lama Errante", "Ronin della Grande Onda"], f: "Non serve nessuno. Oggi fa eccezione." },
   bruno: { q: 3, e: "roccia", h: "horn", s: ["Bruno", "Bruno il Martello", "Bruno, Re del Monte"], f: "La montagna trema quando ride." },
   vela: { q: 3, e: "gelo", h: "plume", s: ["Vela", "Vela Occhio di Falco", "Vela, Stella del Nord"], f: "Mille frecce, un solo respiro." },
   cenere: { q: 3, e: "fuoco", h: "crown", s: ["Fra Cenere", "Cenere il Rogo", "Cenere, Voce del Vulcano"], f: "Prega sottovoce. Il fuoco risponde." },
@@ -17845,6 +17911,8 @@ function fx(g, me2) {
       puff(x, y, 20, ["#a4d878", "#fff"], 70);
     }
     if (e.t === "heal") puff(x, y, 2, ["#a0f080"], 14, 14, -10);
+    if (e.t === "drum") puff(x, y + 34, 2, ["#ffb84a", "#5aa8e0"], 30, 24, -6);
+    if (e.t === "par") puff(x, y, 14, ["#ffffff", "#9fe0ff", "#ffe28a"], 70, 40, 20);
     if (e.t === "mend") {
       puff(x, y, 9, ["#ffd24a", "#fff"], 40, 10);
     }
@@ -18167,7 +18235,8 @@ function voce(k, n, o = {}) {
   snd(L[j], { ...o, b: s + 1, v: o.v === void 0 ? 1 : o.v });
   if (mode === "fight" && n !== 1) abbassa(n === 3 ? 0.3 : 0.6, 1.1 + d);
 }
-const PV = { predone: 0.5, arciera: 0.42, gigante: 1, zappatore: 0.5, ladro: 0.34, piromante: 0.48, curatrice: 0.42, falena: 0.45 };
+for (const [a, b] of [['scudiero', 'predone'], ['lanciere', 'arciera'], ['tamburino', 'zappatore'], ['ronin', 'ladro']]) for (const k of Object.keys(SUONI)) for (const p of ["c_" + b, "v_" + b + "_", "p_" + b]) if (k.startsWith(p)) SUONI[k.replace(b, a)] ??= SUONI[k];
+const PV = { scudiero: 0.55, lanciere: 0.42, tamburino: 0.42, ronin: 0.38, predone: 0.5, arciera: 0.42, gigante: 1, zappatore: 0.5, ladro: 0.34, piromante: 0.48, curatrice: 0.42, falena: 0.45 };
 let PN = 0;
 function passo(u, my) {
   if (mode !== "fight" || !PV[u.k]) return;
@@ -18301,11 +18370,13 @@ function sndFx(g, my) {
       if (a && mode === "fight") voce(a.k, 1, { s: a.s === my ? 0 : 1, x, v: 0.7, p: a.k === "gigante" ? 0.4 : 0.22 });
       if (!a) sndB("tonfo", { x, v: 0.7 });
       else if (a.k === "gigante" || a.k === "falena") sndB("pugno", { x, r: a.k === "gigante" ? 0.8 : 1.3 });
-      else sndB("spada" + (1 + (g.t + a.id) % 3), { x, v: 0.75, r: a.k === "ladro" ? 1.2 : 1 });
+      else if (a.k !== "tamburino") sndB("spada" + (1 + (g.t + a.id) % 3), { x, v: 0.75, r: a.k === "ladro" ? 1.2 : 1 });
     }
     if (t === "bolt" && e.k !== "torre" && mode === "fight") voce(e.k, 1, { s: 0, x, v: 0.6, p: 0.16 });
     if (t === "bolt") sndB(e.k === "piromante" ? "fiamma" : e.k === "curatrice" ? "luce" : "freccia", { x, v: e.k === "torre" ? 0.6 : 0.8, r: e.k === "torre" ? 0.85 : 1 });
     if (t === "heal") sndB("cura", { x, g: 0.5 });
+    if (t === "drum") sndB("tonfo", { x, v: 0.5, r: 0.8, g: 0.3 });
+    if (t === "par") sndB("spada2", { x, v: 1, r: 1.35 });
     if (t === "mend") sndB("mura", { x, g: 0.1 });
     if (t === "split") sndB("divide", { x });
     if (t === "z") {
@@ -18412,6 +18483,11 @@ function statH(k, s) {
     if (dps(K)) q("Danno al secondo", dps(K), dps(K) / MX(dps));
     if (K.heal) q("Cura al secondo", K.heal, 0.8);
     if (K.decay) riga("Resiste da sola", it1(K.hp * m / K.decay), null, "", " secondi");
+    if (K.guard) riga("Copre chi sta dietro per", it1(K.guard / CELL), null, "", " blocchi");
+    if (K.big) riga("Contro truppe grandi", "x" + it1(K.big), 1);
+    if (K.drum) riga("Velocità dei vicini", "+" + Math.round(K.drum * 100 - 100) + "%", 0.8);
+    if (K.par) riga("Para un colpo ogni", K.par, null, "", " secondi");
+    if (K.arc) riga("Danno agli altri nel fendente", "70%", 0.7);
     if (K.cd >= 0.5 && K.dmg) riga("Colpisce ogni", it1(K.cd), null, "", K.cd === 1 ? " secondo" : " secondi");
     if (K.v) riga("Velocit\xE0", K.v > 45 ? "Molto alta" : K.v > 32 ? "Alta" : K.v > 24 ? "Media" : "Bassa", K.v / 58);
     if (K.hp && K.dmg) riga("Gittata", K.r > 30 ? it1(K.r / CELL) : "Corpo a corpo", K.r > 30 ? K.r / 88 : null, "", K.r > 30 ? " blocchi" : "");
@@ -20287,7 +20363,7 @@ function caFaccia(k,s,foil){
  const p=(async()=>{
   const T=TC[k],K=CARDS[k],C=CMD[k],q=T.q,E=EL[T.e].c,c=me.c[k],m=K?ML((c?c.l:1)+s-1):1,nuova=()=>{const c=mk(1024,1024),g=c.getContext('2d');g.setTransform(1024/CA_W,0,0,1024/CA_H,0,0);return[c,g]};
   const [im,er]=await Promise.all([caImg(art(k,s,true)),C&&s===3?caMat('eroi/'+k).catch(()=>null):null,document.fonts.load('900 60px SX').catch(()=>{})]);
-  const [arte,ga]=nuova(),[st,g]=nuova(),[la,l]=nuova();caCopri(ga,im);let eroe=null;if(er){const [e,ge]=nuova();caCopri(ge,er);eroe=e}
+  const [arte,ga]=nuova(),[st,g]=nuova(),[la,l]=nuova();const alto=/^(scudiero|lanciere|tamburino|ronin)$/.test(k),Bo=[34,30,20,0][q];if(alto)ga.drawImage(im,Bo,Bo,CA_W-2*Bo,(CA_W-2*Bo)*(im.naturalHeight||im.height)/(im.naturalWidth||im.width));else caCopri(ga,im);let eroe=null;if(er){const [e,ge]=nuova();caCopri(ge,er);eroe=e}
   l.fillStyle=foil?'#00b000':q>1?'#008c00':'#000';l.fillRect(0,0,CA_W,CA_H);
   const grad=(x,y,u,v,cs)=>{const a=g.createLinearGradient(x,y,u,v);cs.forEach((s,i)=>a.addColorStop(i/(cs.length-1),s));return a},rr=(q,x,y,w,h,r)=>{q.beginPath();q.roundRect(x,y,w,h,r)};
   const MET=[['#efe6d2','#d8ccb2','#f3ecdc'],['#f4fbff','#7fb4e6','#e2f3ff','#4c86c6','#d9efff'],['#ffd9f4','#b48cff','#9fe6ff','#ffc9ee','#a78bff'],['#fff4c4','#d89a2c','#fff0b0','#a8671a','#ffe390','#fff6d0']][q],met=grad(0,0,CA_W,CA_H,MET),B=[34,30,20,0][q];

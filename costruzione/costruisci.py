@@ -39,7 +39,7 @@ for f in ('index.html','manifest.webmanifest'):
     t=open(Q+'fonte/'+f,encoding='utf8').read()
     for a,b in (('Castelli<br>in Fiamme',NOME.replace(' ','<br> ')),('Castelli in Fiamme',NOME),('content="Castelli"','content="'+NOME+'"'),('"short_name":"Castelli"','"short_name":"'+NOME+'"')): t=t.replace(a,b)
     open(O+f,'w',encoding='utf8').write(t)
-shutil.copytree(Q+'fonte/scene',O+'r/scene'); shutil.copytree(Q+'fonte/eroi',O+'r/eroi'); shutil.copytree(Q+'fonte/storia',O+'r/storia'); shutil.copytree(Q+'fonte/avvio',O+'r/avvio'); shutil.copytree(Q+'fonte/carte',O+'r/carte'); shutil.copy(Q+'fonte/apertura.js',O+'apertura.js')
+shutil.copytree(Q+'fonte/truppe',O+'r/truppe',ignore=shutil.ignore_patterns("actors","*.json")); [shutil.copy(Q+'fonte/truppe/actors/'+f,O+'r/actors/') for f in os.listdir(Q+'fonte/truppe/actors')]; shutil.copytree(Q+'fonte/scene',O+'r/scene'); shutil.copytree(Q+'fonte/eroi',O+'r/eroi'); shutil.copytree(Q+'fonte/storia',O+'r/storia'); shutil.copytree(Q+'fonte/avvio',O+'r/avvio'); shutil.copytree(Q+'fonte/carte',O+'r/carte'); shutil.copy(Q+'fonte/apertura.js',O+'apertura.js')
 for k in ('bruno','vela','cenere','nix','ondina'): os.remove(O+'r/'+k+'.mp4')
 L=Image.open('/home/user/castelli-cpp/dati/mondo/logo.png').convert('RGBA')
 for z in (180,192,512):
