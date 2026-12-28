@@ -1,0 +1,1 @@
+const {chromium}=require('playwright'),A=require('./arte.json');(async()=>{const b=await chromium.launch();for(const k in A){const [w,h,s]=A[k];const p=await b.newPage({viewport:{width:w,height:h}});await p.setContent('<body style="margin:0;background:transparent">'+s);await p.screenshot({path:__dirname+'/'+k+'.png',omitBackground:true});await p.close()}await b.close()})()

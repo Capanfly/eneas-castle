@@ -17,6 +17,13 @@ def applica(O):
     # nelle impostazioni: metti il gioco nella Home (solo dal browser)
     s=cambia(s,'<div class="ln"><div><b>Nome</b><small>${esc(me.name','${parent.INSTALLA && !parent.EAPP ? `<div class="ln"><div><b>App</b><small>Il gioco nella schermata Home, a schermo intero</small></div><button data-a="installa">Aggiungi</button></div>` : ""}<div class="ln"><div><b>Nome</b><small>${esc(me.name')
     s=cambia(s,' film3:d=>showRoyalFilm',' installa:()=>parent.INSTALLA?.(),\n film3:d=>showRoyalFilm')
+    # la storia: al primo avvio e dalle impostazioni
+    s=cambia(s,'const packFaces=',open(Q+'fonte/storia.js',encoding='utf8').read()+'\nconst packFaces=')
+    s=cambia(s,'if($("roster")||$("cinema")','if($("roster")||$("storia")||$("cinema")')
+    s=cambia(s,'<div class="ln"><div><b>Come si gioca</b>','<div class="ln"><div><b>La storia</b><small>La Maschera e la Vampa</small></div><button data-a="storia">Guarda</button></div><div class="ln"><div><b>Come si gioca</b>')
+    s=cambia(s,' film3:d=>showRoyalFilm',' storia:()=>{closeD();storia()},\n film3:d=>showRoyalFilm')
+    s=cambia(s,'  o.stars=Object','  o.sto=m.sto?1:0;\n  o.stars=Object')
+    s=cambia(s,'  $("ld").remove();','  $("ld").remove();if(!me.sto)storia(true);')
     # l'avversario non usa mai il tuo stesso comandante
     s=cambia(s,'cm = MK.filter((k) => CMD[k].a <= a);','cm = ((l) => l.length ? l : [me.cmd === "bruno" ? "vela" : "bruno"])(MK.filter((k) => CMD[k].a <= a && k !== me.cmd));')
     classi=lambda s,*c:[s:=cambia(s,a,b) for a,b in c][-1]
