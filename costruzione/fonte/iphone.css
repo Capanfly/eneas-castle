@@ -1,0 +1,37 @@
+/* adattamenti iPhone: sempre orizzontale, tacca, dita */
+:root{--st:0px;--sr:0px;--sb:0px;--sl:0px}
+html,body{-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+#top{left:calc(8px + var(--sl))!important;right:calc(8px + var(--sr))!important;top:calc(8px + var(--st))!important}
+#hand{bottom:calc(8px + var(--sb)*.6)!important}
+.tabs{box-sizing:content-box;padding:0 var(--sr) calc(var(--sb)*.7) var(--sl)}
+#page{padding-left:calc(12px + var(--sl))!important;padding-right:calc(12px + var(--sr))!important;padding-bottom:calc(74px + var(--sb))!important}
+#ov{padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl))!important}
+#folio,.proof{padding-left:calc(12px + var(--sl))!important;padding-right:calc(12px + var(--sr))!important}
+#folio button,#roster button,#roster select,#cinema button,#museum button{min-height:38px;min-width:40px}
+.rvs{margin-left:var(--sl);margin-right:var(--sr)}
+@media(max-height:460px){
+ /* home: titolo nella riga in alto, castelli liberi, comandi in basso */
+ #menu .mrk{top:calc(6px + var(--st))!important;left:calc(170px + var(--sl))!important;right:calc(200px + var(--sr))!important;height:46px;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:6px!important}
+ #menu .mrk .mrc{width:44px!important;height:44px!important;margin:0!important;position:static!important;flex:none}
+ #menu .mrk h1{font-size:clamp(18px,3.7vw,33px)!important;line-height:1!important;margin:0!important;white-space:nowrap}
+ #menu .play{width:min(88vw,620px)!important;margin-bottom:9px!important;gap:8px!important}
+ #menu .play .go{font-size:31px!important;padding:6px 12px 11px!important}
+ #menu .chs{gap:8px}
+ #page .wrap h2{font-size:29px;margin:0 0 2px}
+}
+/* mazzo e castello: piu' carte per riga, niente spazi vuoti */
+@media(max-height:460px){
+ #page .cgd{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:8px!important}
+ #page{padding-top:calc(62px + var(--st))!important}
+}
+@media(max-width:600px){#menu .mrk h1{display:none}}
+@media(max-height:460px){
+ #page .cgd .tc{--w:calc((100vw - var(--sl) - var(--sr) - 92px)/8)!important}
+ #page .cg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ #page .cg .cs{padding:8px 4px 6px!important}#page .cg canvas{height:104px!important;width:auto!important;max-width:100%}
+}
+.tabs{background:#0a0c14f4!important}
+
+/* col riquadro girato il telefono scambia gli assi: si lasciano liberi entrambi */
+.gira #page,.gira #ov,.gira #dlg,.gira #page *,.gira #dlg *:not(.stage):not(input){touch-action:manipulation!important}
