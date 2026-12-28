@@ -73,5 +73,13 @@ def applica(O):
      ('  save();\n  musica(tie || !win','  nws += kEsito(g, w, win);\n  save();\n  musica(tie || !win'),
      ('<h3>Comandante</h3><div class="cgd">${thumbC(me.cmd)}</div>','${kStriscia()}<h3>Comandante</h3><div class="cgd">${thumbC(me.cmd)}</div>'),
      (' film3:d=>showRoyalFilm',' classi:d=>{snd("tap");kPagina(d.s||0)},kusa:d=>{const c=KDI[d.k];if(!c||me.kx[c.s]<KPUNTI[c.i])return;me.ke[c.s]=me.ke[c.s]===d.k?"":d.k;save();snd("tap");const y=$("ov").scrollTop;kPagina(c.s);$("ov").scrollTop=y},\n film3:d=>showRoyalFilm'))
+    # carte vere da girare con le dita, e busta da strappare
+    for f in ('wrapBox','nextCard','showCard','flip'): s=togli(s,f)
+    s=cambia(s,'const packFaces=',open(Q+'fonte/carta.js',encoding='utf8').read()+'\nconst packFaces=')
+    s=cambia(s,'<div class="stage" id="stg">${cardH(k, { s, big: 1, dark: s > cur })}</div><div class="vi">','<div class="stage c3" id="stg"></div><div class="vi">')
+    s=cambia(s,'  $("stg").onclick=()=>exhibition(k,s,$("stg"));\n  tilt($("stg"));','  cartaIn($("stg"),{k,s,foil:!!(c&&c.h),buio:s>cur,alza:.84,max:1.2,grande:()=>ACT.inmano()});')
+    s=cambia(s,'<button class="atlasBtn" data-a="museum" data-k="${k}"','<button class="atlasBtn inmano" data-a="inmano">Prendila in mano</button><button class="atlasBtn" data-a="museum" data-k="${k}"')
+    s=cambia(s,' film3:d=>showRoyalFilm',' inmano:()=>cartaPiena(VC.k,VC.s,!!me.c[VC.k]?.h,VC.s>stg(VC.k)),\n film3:d=>showRoyalFilm')
+    s=cambia(s,"[['CASTELLI',452,72],['IN FIAMME',525,82]]","[['ENEA’S',452,78],['CASTLE',528,88]]")
     s=cambia(s,'const packFaces=',open(Q+'fonte/classi-menu.js',encoding='utf8').read()+'\nconst packFaces=')
     open(p,'w',encoding='utf8').write(s)

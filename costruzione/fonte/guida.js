@@ -26,7 +26,7 @@ const GU_P=[
   +guB('Forma','Ci sono '+CASTLE.length+' forme: '+CASTLE.map(c=>c.n+(c.a?' (arena '+(c.a+1)+')':'')).join(', ')+'. Le scegli nella pagina Castello.')
   +guB('Rinforzare le mura','Si paga in monete. Ogni livello dà il 10% in più a blocchi, torrette, Vampa e comandante.'),
  ()=>guB('Trofei e arene','Una vittoria vale 30 trofei. Una sconfitta ne toglie al massimo 20. Ogni arena nuova sblocca carte, comandanti o castelli.')
-  +guB('Buste','Ogni vittoria ti dà una busta, se hai un posto libero. Tempi di apertura: '+BOX.map(b=>b.n.replace('Busta ','')+' '+(b.m<60?b.m+' minuti':b.m/60===1?'1 ora':b.m/60+' ore')).join(', ')+'. Ogni vittoria toglie 10 minuti a quella che si sta aprendo.')
+  +guB('Buste','Ogni vittoria ti dà una busta, se hai un posto libero. Tempi di apertura: '+BOX.map(b=>b.n.replace('Busta ','')+' '+(b.m<60?b.m+' minuti':b.m/60===1?'1 ora':b.m/60+' ore')).join(', ')+'. Ogni vittoria toglie 10 minuti a quella che si sta aprendo. Per aprirla trascina il dito lungo il bordo in alto. Ogni carta la giri come vuoi: trascinala, ingrandiscila con due dita, raddrizzala con due tocchi.')
   +guB('Livello delle carte','Nelle buste trovi copie delle carte. Con abbastanza copie e monete la carta sale di livello: ogni livello vale il 10% in più. Il massimo è '+MAXL+'.')
   +guB('Evolvere le carte','Ogni carta ha 3 stadi. Per lo stadio 2 servono il livello '+EVO[2].l+' e '+EVO[2].w+' vittorie con quella carta nel mazzo. Per lo stadio 3 servono il livello '+EVO[3].l+' e '+EVO[3].w+' vittorie.')
   +guB('Evolvere i comandanti','Conta quante volte vinci con lui: '+EVO[2].cw+' vittorie per lo stadio 2, '+EVO[3].cw+' per lo stadio 3. Cambia il suo aspetto. In battaglia parte sempre dallo stadio 1.')

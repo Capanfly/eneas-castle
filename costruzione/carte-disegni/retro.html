@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:SX;src:url(/nero.woff2)}body{margin:0}</style><canvas id=c width=1008 height=1408></canvas><canvas id=m width=1008 height=1408></canvas><script>
+const W=1008,H=1408,INK='#17142a',CARTA='#efe2c4';let z=4242;const R=()=>(z=z*16807%2147483647)/2147483647;
+(async()=>{await document.fonts.load('90px SX');const im=new Image();im.src='/r/storia/maschera.webp';await im.decode();
+const mc=document.createElement('canvas');mc.width=mc.height=520;const mg=mc.getContext('2d');mg.drawImage(im,0,0);{const d=mg.getImageData(0,0,260,520),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+2]>a[i]+50){const b=a[i+2];a[i+2]=a[i]*.9;a[i]=b*.92;a[i+1]*=.5}mg.putImageData(d,0,0)}
+const g=c.getContext('2d'),M=m.getContext('2d');M.fillStyle='#000';M.fillRect(0,0,W,H);g.lineJoin=g.lineCap='round';
+const lin=(x,y,u,v,s)=>{const a=g.createLinearGradient(x,y,u,v);s.forEach(([p,k])=>a.addColorStop(p,k));return a};
+// cielo sfumato a mano (bokashi)
+g.fillStyle=CARTA;g.fillRect(0,0,W,H);g.fillStyle=lin(0,60,0,900,[[0,'#16305e'],[.16,'#2c5a86'],[.38,'#8fb0a8'],[.62,'#efe2c400']]);g.fillRect(0,0,W,H);
+// sole
+g.fillStyle='#c5341f';g.beginPath();g.arc(W/2,590,318,0,7);g.fill();g.fillStyle=lin(0,280,0,900,[[0,'#a3201a'],[.45,'#a3201a00']]);g.beginPath();g.arc(W/2,590,318,0,7);g.fill();
+// monte innevato in lontananza
+const monte=(x,y,l,h)=>{g.beginPath();g.moveTo(x-l,y);g.quadraticCurveTo(x-l*.32,y-h*.42,x-l*.10,y-h);g.lineTo(x+l*.10,y-h);g.quadraticCurveTo(x+l*.32,y-h*.42,x+l,y);g.closePath();g.fillStyle=lin(0,y-h,0,y,[[0,'#2f4f7c'],[1,'#9db3a6']]);g.fill();g.lineWidth=4;g.strokeStyle=INK;g.stroke()};
+monte(180,1010,330,250);monte(850,1010,300,210);
+// nuvole a fasce
+const nube=(x,y,l,n)=>{for(const p of [0,1])for(let i=0;i<n;i++){g.beginPath();g.roundRect(x+(i%2?70:-30)+i*18,y+i*33,l-i*60,35,17);if(p){g.fillStyle='#f6ecd2';g.fill()}else{g.lineWidth=9;g.strokeStyle=INK;g.stroke()}}};
+nube(30,470,230,3);nube(800,470,230,3);nube(60,150,260,2);nube(690,120,300,2);
+// un ricciolo: striscia che si assottiglia e si arrotola in punta
+function ric(x,y,a,l,w,k,cs,rev=1){const n=64,P=[];let X=x,Y=y,A=a;for(let i=0;i<=n;i++){const t=i/n;P.push([X,Y,A,w*Math.pow(1-t,.72)*(1-.25*Math.sin(t*3.1))+1.5]);A+=rev*(k*(t<.42?-.55:1)*(.35+t*t*4.2))/n*2.2;const s=l/n*(1-.42*t);X+=Math.cos(A)*s;Y+=Math.sin(A)*s}
+ const str=(f,o)=>{g.beginPath();P.forEach(([x,y,a,w],i)=>{const u=x-Math.sin(a)*w*(o+f),v=y+Math.cos(a)*w*(o+f);i?g.lineTo(u,v):g.moveTo(u,v)});for(let i=n;i>=0;i--){const [x,y,a,w]=P[i];g.lineTo(x-Math.sin(a)*w*(o-f),y+Math.cos(a)*w*(o-f))}g.closePath()};
+ str(1,0);g.strokeStyle=INK;g.lineWidth=11;g.stroke();g.fillStyle=cs[0];g.fill();str(.66,.16*rev);g.fillStyle=cs[1];g.fill();str(.30,.34*rev);g.fillStyle=cs[2];g.fill();
+ // venature incise
+ g.lineWidth=2.6;g.strokeStyle=INK;for(const o of [-.55,-.1]){g.beginPath();P.slice(4,46).forEach(([x,y,a,w],i)=>{const u=x-Math.sin(a)*w*o*rev,v=y+Math.cos(a)*w*o*rev;i?g.lineTo(u,v):g.moveTo(u,v)});g.stroke()}}
+const RO=['#a5211a','#e0592a','#f3bd57'],BL=['#173a72','#3c7fb0','#cfe3d6'];
+// aureola di fiamme, rossa a sinistra e blu a destra, dal fondo verso il davanti
+// fuoco da stampa: tante lingue fuse in un corpo solo, a strati di colore, con le punte che si piegano
+function corpo(L,s,cs){const forme=L.map(([dx,y0,an,l,w,on,cu])=>{const n=70,P=[],a=(s<0?an:-180-an)*Math.PI/180;let X=W/2+s*dx,Y=y0;for(let i=0;i<=n;i++){const t=i/n,A=a+s*(on*Math.sin(t*5.6-.3)+cu*Math.pow(Math.max(0,t-.6)/.4,1.5));P.push([X,Y,A,w*Math.pow(1-t,.9)*(1+.22*Math.sin(t*6+.2))]);X+=Math.cos(A)*l/n;Y+=Math.sin(A)*l/n}return P});
+ const str=(P,f,tag,giu)=>{const N=Math.floor((P.length-1)*tag);g.beginPath();for(let i=0;i<=N;i++){const [x,y,a,w]=P[i],q=w*f*(1-Math.pow(i/N,3)*(tag<1?1:0));g[i?'lineTo':'moveTo'](x-Math.sin(a)*q,y+Math.cos(a)*q+giu)}for(let i=N;i>=0;i--){const [x,y,a,w]=P[i],q=w*f*(1-Math.pow(i/N,3)*(tag<1?1:0));g.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q+giu)}g.closePath()};
+ for(const P of forme){str(P,1,1,0);g.lineWidth=15;g.strokeStyle=INK;g.stroke()}
+ for(const [f,t,giu,k] of [[1,1,0,cs[0]],[.70,.86,14,cs[1]],[.42,.70,26,cs[2]]]){if(f<1)for(const P of forme){str(P,f,t,giu);g.lineWidth=7;g.strokeStyle=INK;g.stroke()}for(const P of forme){str(P,f,t,giu);g.fillStyle=k;g.fill()}}}
+const L=[[40,1120,-92,1010,150,.16,1.5],[120,1120,-94,900,130,.20,1.7],[190,1120,-93,730,120,.24,2.0],[255,1120,-94,610,110,.24,2.0],[310,1120,-97,480,100,.26,2.1],[150,900,-118,420,90,.25,1.9],[225,960,-126,330,80,.25,2.0],[330,1120,-108,330,90,.25,2.1],[80,760,-104,470,90,.2,1.9]];
+for(const [q,k] of [[-1,RO],[1,BL]]){g.save();g.beginPath();g.rect(q<0?0:W/2,0,W/2,H);g.clip();corpo(L,q,k);g.restore()}g.lineWidth=9;g.strokeStyle=INK;g.beginPath();g.moveTo(W/2,800);g.lineTo(W/2,1100);g.stroke();
+for(const [x,y,l,w] of [[372,268,84,17],[205,176,66,13],[118,262,58,12]])for(const s of [-1,1]){g.beginPath();const X=W/2+s*x;g.moveTo(X,y);g.bezierCurveTo(X-s*w*1.6,y-l*.4,X+s*w*.4,y-l*.7,X+s*w*1.7,y-l);g.bezierCurveTo(X+s*w*2.6,y-l*.5,X+s*w*1.5,y-l*.15,X,y);g.lineWidth=11;g.strokeStyle=INK;g.stroke();g.fillStyle=s<0?RO[1]:BL[1];g.fill()}
+// maschera, con ombra piena da stampa
+const mw=430,mx=W/2-mw/2,my=440;const om=document.createElement('canvas');om.width=om.height=520;const og=om.getContext('2d');og.drawImage(im,0,0);og.globalCompositeOperation='source-in';og.fillStyle=INK;og.fillRect(0,0,520,520);g.drawImage(om,mx+12,my+14,mw,mw);g.drawImage(mc,mx,my,mw,mw);
+// onde: file di ventagli e creste che si arricciano
+const onde=(y,r,cs,off)=>{for(let x=-r+off;x<W+r;x+=r*1.5){for(const [f,k] of [[1,cs[0]],[.78,CARTA],[.62,cs[1]],[.42,CARTA],[.28,cs[0]]]){g.beginPath();g.arc(x,y,r*f,Math.PI,0);g.closePath();g.fillStyle=k;g.fill();if(f===1){g.lineWidth=6;g.strokeStyle=INK;g.beginPath();g.arc(x,y,r,Math.PI,0);g.stroke()}}}};
+const cresta=(x,y,s,l,w)=>{ric(x,y,(s>0?-62:-118)*Math.PI/180,l,w,1.25,['#173a72','#3f7ea8','#efe6cc'],s)};
+onde(1085,96,['#2a5b8c','#7fa9b4'],0);cresta(60,1230,1,470,74);cresta(W-60,1230,-1,470,74);
+for(const s of [-1,1])for(let i=0;i<16;i++){const x=W/2-s*(150+R()*290),y=930+R()*110;g.beginPath();g.arc(x,y,4+R()*7,0,7);g.fillStyle='#f6ecd2';g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke()}
+onde(1160,100,['#1c4478','#5b90ac'],70);onde(1235,104,['#16305e','#3f7ea8'],0);onde(1310,108,['#122a54','#2f6796'],74);onde(1385,110,['#0f2348','#28588a'],0);
+// cartiglio con il nome e timbro rosso
+const cx=W/2,cy=1190;g.fillStyle='#f6ecd2';g.strokeStyle=INK;g.lineWidth=7;g.beginPath();g.rect(cx-300,cy-62,600,124);g.fill();g.stroke();g.lineWidth=3;g.strokeRect(cx-286,cy-48,572,96);g.textBaseline='alphabetic';g.textAlign='center';g.font='900 82px SX';g.letterSpacing='4px';g.fillStyle=INK;g.fillText('ENEA’S CASTLE',cx-34,cy+30,464);
+{const x=cx+208,y=cy-36,q=70;g.fillStyle='#c5341f';g.beginPath();g.roundRect(x,y,q,q,7);g.fill();g.fillStyle='#f6ecd2';g.beginPath();const T=(a,b)=>g.lineTo(x+a,y+b);g.moveTo(x+12,y+60);for(const p of [[12,14],[22,14],[22,24],[30,24],[30,14],[40,14],[40,24],[48,24],[48,14],[58,14],[58,60],[43,60],[43,46],[35,38],[27,46],[27,60]])T(...p);g.fill()}
+// grana del legno e della carta, inchiostro non perfetto
+const nb=document.createElement('canvas');nb.width=W;nb.height=H;{const d=g.getImageData(0,0,W,H),a=d.data,n=[];for(let i=0;i<4096;i++)n.push(R());const v=(x,y)=>{const i=x|0,j=y|0,f=x-i,h=y-j,q=(i,j)=>n[(i*57+j*131)&4095],s=f*f*(3-2*f),t=h*h*(3-2*h);return (q(i,j)*(1-s)+q(i+1,j)*s)*(1-t)+(q(i,j+1)*(1-s)+q(i+1,j+1)*s)*t};
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,w=v(x*.006+30,y*.004+9)*5,ve=.5+.5*Math.sin((y*.13+w*7+v(x*.01,y*.3)*2)),fi=v(x*.35,y*.35)*.6+v(x*.9+50,y*.12)*.4,e=.90+.085*ve+.09*(fi-.4),l=(a[i]+a[i+1]+a[i+2])/3,su=l<70?Math.max(0,fi-.66)*60:0;for(let k=0;k<3;k++)a[i+k]=Math.min(255,a[i+k]*e+su)}g.putImageData(d,0,0)}
+// cornice: fascia indaco a foglie di canapa (asanoha) e fili d'oro in lamina
+const f=66;g.save();g.beginPath();g.rect(0,0,W,H);g.roundRect(f,f,W-2*f,H-2*f,20);g.clip('evenodd');g.fillStyle='#122348';g.fillRect(0,0,W,H);g.strokeStyle='#7f97b8';g.lineWidth=1.8;const r=33,hh=r*Math.sqrt(3)/2;for(let j=-1;j<H/hh+1;j++)for(let i=-1;i<W/r+1;i++){const X=i*r+(j&1?r/2:0),Y=j*hh;for(const s of [1,-1]){const p=[[X,Y],[X+r,Y],[X+r/2,Y+s*hh]],o=[(p[0][0]+p[1][0]+p[2][0])/3,(p[0][1]+p[1][1]+p[2][1])/3];g.beginPath();for(const q of p){g.moveTo(...q);g.lineTo(...o)}g.moveTo(...p[0]);g.lineTo(...p[1]);g.lineTo(...p[2]);g.closePath();g.stroke()}}g.restore();
+const oro=()=>lin(0,0,W,H,['#fff3c0','#d99a2c','#fff0b0','#a8661a','#ffe08a','#c98524','#fff6cf'].map((s,i)=>[i/6,s]));
+for(const [q,s] of [[g,oro()],[M,'#fff']]){q.strokeStyle=s;q.lineWidth=8;q.beginPath();q.roundRect(f,f,W-2*f,H-2*f,20);q.stroke();q.lineWidth=3;q.beginPath();q.roundRect(20,20,W-40,H-40,40);q.stroke();q.lineWidth=7;q.strokeRect(cx-300,cy-62,600,124)}
+document.title='ok'})()
+</script>
