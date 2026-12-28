@@ -108,7 +108,7 @@ const CO_V=T3&&[new T3.Vector3(),new T3.Vector3(),new T3.Vector3()];
 // dove cade il campo sullo schermo in questo istante: segue zoom e scosse della telecamera
 function colpoMisura(o,cam){const [a,b,c]=CO_V;a.set(0,0,15).project(cam);b.set(480,0,15).project(cam);c.set(0,100,15).project(cam);const x0=(a.x+1)/2,y0=(a.y+1)/2,sx=480/238/((b.x-a.x)/2),sy=100/238/((c.y-a.y)/2);o.mp=o.mio?[sx,-sy,-x0*sx,.75+y0*sy]:[-sx,-sy,480/238+x0*sx,.75+y0*sy];o.y0=y0;o.pas=1/sy}
 // le truppe vere: si seguono finche' vivono, poi resta il punto dove sono cadute
-function colpoTruppe(o,g){for(const u of g.u){let i=o.id.indexOf(u.id);if(i<0){if(o.id.length>11||o.tb>.3)continue;i=o.id.push(u.id)-1;o.U[i*4+3]=(u.id*.618)%1}if(u.hp<=0)continue;o.U[i*4]=(o.s?480-u.x:u.x)/238;o.U[i*4+1]=.75-(CARDS[u.k].fly?Math.max(0,(u.y||0)-14):0)/238;o.U[i*4+2]=u.s===o.s?2:1}
+function colpoTruppe(o,g){for(const u of g.u){let i=o.id.indexOf(u.id);if(i<0){if(o.id.length>11||o.tb>.3)continue;i=o.id.push(u.id)-1;o.U[i*4+3]=(u.id*.618)%1}if(u.hp<=0)continue;o.U[i*4]=(o.s?480-u.x:u.x)/238;o.U[i*4+1]=.75+filaGiu(filaZ(g,u))/238-(CARDS[u.k].fly?Math.max(0,(u.y||0)-14):0)/238;o.U[i*4+2]=u.s===o.s?2:1}
  if(o.tb<0||!o.B){let n=0,x=0;for(let i=0;i<12;i++)if(o.U[i*4+2]===1){x+=o.U[i*4];n++}o.B=o.k==='bruno'||o.k==='cenere'?[428/238,.75-42/238]:[n?x/n:1.2,.75-.09]}}
 // a inizio battaglia si prepara tutto, cosi' il colpo parte senza scatti
 async function colpoPrepara(ks){

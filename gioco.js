@@ -53,26 +53,26 @@ const pw = (b, n) => {
   return r;
 }, ML = (l) => pw(1.1, l - 1);
 const CARDS = {
-  predone: { n: "Predoni", c: 3, a: 0, num: 3, hp: 95, dmg: 24, cd: 0.9, r: 11, v: 34, d: "Tre guerrieri veloci da schierare" },
-  arciera: { n: "Arciere", c: 3, a: 0, num: 2, hp: 62, dmg: 27, cd: 1.1, r: 88, v: 30, air: 1, d: "Due tiratrici, colpiscono anche in volo" },
+  predone: { n: "Predoni", c: 3, a: 0, num: 3, hp: 95, dmg: 24, cd: 0.9, r: 11, v: 37.8, d: "Tre guerrieri veloci da schierare" },
+  arciera: { n: "Arciere", c: 3, a: 0, num: 2, hp: 62, dmg: 27, cd: 1.1, r: 88, v: 33.3, air: 1, d: "Due tiratrici, colpiscono anche in volo" },
   palla: { n: "Macigno", c: 2, a: 0, shot: 1, dmg: 175, rad: 14, d: "Tiro preciso contro un blocco" },
-  gigante: { n: "Gigante", c: 5, a: 0, num: 1, hp: 950, dmg: 95, cd: 1.5, r: 13, v: 20, siege: 1, d: "Ignora le truppe, demolisce il castello" },
+  gigante: { n: "Gigante", c: 5, a: 0, num: 1, hp: 950, dmg: 95, cd: 1.5, r: 13, v: 22.2, siege: 1, d: "Ignora le truppe, demolisce il castello" },
   bomba: { n: "Bomba", c: 4, a: 0, shot: 1, dmg: 185, rad: 30, d: "Grande esplosione" },
   brace: { n: "Brace", c: 3, a: 0, shot: 1, dmg: 55, rad: 26, burn: 6, d: "Incendia i blocchi: il legno brucia in fretta" },
-  zappatore: { n: "Zappatore", c: 2, a: 0, num: 1, hp: 85, dmg: 330, cd: 0.1, r: 11, v: 50, siege: 1, boom: 26, d: "Corre al muro ed esplode" },
+  zappatore: { n: "Zappatore", c: 2, a: 0, num: 1, hp: 85, dmg: 330, cd: 0.1, r: 11, v: 52.6, siege: 1, boom: 26, d: "Corre al muro ed esplode" },
   barricata: { n: "Barricata", c: 2, a: 0, num: 1, hp: 620, dmg: 0, cd: 9, r: 0, v: 0, decay: 22, d: "Blocca la strada, ma si consuma" },
-  ladro: { n: "Ladro", c: 2, a: 1, num: 1, hp: 150, dmg: 62, cd: 0.7, r: 11, v: 58, d: "Rapido e molto pericoloso da vicino" },
+  ladro: { n: "Ladro", c: 2, a: 1, num: 1, hp: 150, dmg: 62, cd: 0.7, r: 11, v: 61.1, d: "Rapido e molto pericoloso da vicino" },
   gelo: { n: "Gelata", c: 2, a: 1, shot: 1, dmg: 35, rad: 46, ice: 4, d: "Blocca truppe e torri per 4 secondi" },
-  piromante: { n: "Piromante", c: 4, a: 2, num: 1, hp: 200, dmg: 58, cd: 1.5, r: 72, v: 27, air: 1, sp: 24, burn: 2, d: "Fiamme ad area" },
+  piromante: { n: "Piromante", c: 4, a: 2, num: 1, hp: 200, dmg: 58, cd: 1.5, r: 72, v: 30, air: 1, sp: 24, burn: 2, d: "Fiamme ad area" },
   riparo: { n: "Muratori", c: 3, a: 2, self: 1, d: "Ricostruisce 5 blocchi e ripara gli altri" },
   grappolo: { n: "Grappolo", c: 4, a: 3, shot: 1, dmg: 88, rad: 14, split: 5, d: "Si divide in 5 nel punto pi\xF9 alto" },
-  curatrice: { n: "Curatrice", c: 3, a: 3, num: 1, hp: 250, dmg: 14, cd: 1, r: 40, v: 25, heal: 42, d: "Cura le truppe vicine" },
+  curatrice: { n: "Curatrice", c: 3, a: 3, num: 1, hp: 250, dmg: 14, cd: 1, r: 40, v: 27.8, heal: 42, d: "Cura le truppe vicine" },
   trivella: { n: "Trivella", c: 4, a: 4, shot: 1, dmg: 150, rad: 5, drill: 6, d: "Attraversa fino a 6 blocchi" },
-  falena: { n: "Falena", c: 4, a: 4, num: 1, hp: 270, dmg: 62, cd: 1, r: 14, v: 38, fly: 1, air: 1, d: "Vola, solo chi tira la raggiunge" },
-  scudiero: { n: "Scudiero", c: 3, a: 1, num: 1, hp: 640, dmg: 30, cd: 1.1, r: 12, v: 27, guard: 48, d: "Ferma frecce e magie dirette a chi gli sta dietro" },
-  lanciere: { n: "Lancieri", c: 3, a: 2, num: 2, hp: 132, dmg: 36, cd: 1.1, r: 23, v: 31, big: 2.6, d: "Fanno danni enormi alle truppe grandi" },
-  tamburino: { n: "Tamburino", c: 3, a: 3, num: 1, hp: 330, dmg: 0, cd: 0.8, r: 0, v: 32, drum: 1.4, d: "Le truppe vicine sono più veloci" },
-  ronin: { n: "Ronin", c: 4, a: 4, num: 1, hp: 300, dmg: 65, cd: 1.1, r: 17, v: 35, par: 6, arc: 13, d: "Para i colpi e falcia chi ha davanti" }
+  falena: { n: "Falena", c: 4, a: 4, num: 1, hp: 270, dmg: 62, cd: 1, r: 14, v: 40, fly: 1, air: 1, d: "Vola, solo chi tira la raggiunge" },
+  scudiero: { n: "Scudiero", c: 3, a: 1, num: 1, hp: 640, dmg: 30, cd: 1.1, r: 12, v: 30, guard: 48, d: "Ferma frecce e magie dirette a chi gli sta dietro" },
+  lanciere: { n: "Lancieri", c: 3, a: 2, num: 2, hp: 132, dmg: 36, cd: 1.1, r: 23, v: 34.4, big: 2.6, d: "Fanno danni enormi alle truppe grandi" },
+  tamburino: { n: "Tamburino", c: 3, a: 3, num: 1, hp: 330, dmg: 0, cd: 0.8, r: 0, v: 35.6, drum: 1.4, d: "Le truppe vicine sono più veloci" },
+  ronin: { n: "Ronin", c: 4, a: 4, num: 1, hp: 300, dmg: 65, cd: 1.1, r: 17, v: 38.9, par: 6, arc: 13, d: "Para i colpi e falcia chi ha davanti" }
 };
 const CK = Object.keys(CARDS);
 const CMD = {
@@ -13476,10 +13476,21 @@ function approach(d,k,x,h,rate){
  d[k+'V']=(v-(v+rate*y)*a)*b;
  return d[k]=x+(y+(v+rate*y)*h)*b
 }
+// ogni truppa sceglie entrando la fila piu' libera: dietro (0), in mezzo (1), davanti (2)
+const FILE_Z=[11,50,88],FILE=new WeakMap(),filaGiu=z=>(z-20)*.175;
+function fila(g,u){
+ let f=FILE.get(u);if(f!==undefined)return f;
+ if(u.k==='gigante')f=0;else if(u.k==='barricata'||u.k==='falena')f=1;
+ else{const n=[.6,.1,0];for(const o of g.u){const q=FILE.get(o);if(o!==u&&q!==undefined&&o.hp>0)n[q]+=(o.s===u.s?1:.45)*Math.max(0,1-Math.abs(o.x-u.x)/110)*(o.k==='gigante'?1.6:1)}f=n.indexOf(Math.min(...n))}
+ FILE.set(u,f);return f
+}
+const filaZ=(g,u)=>FILE_Z[fila(g,u)]+(u.id*7%5-2)*1.6;
+// quanto e' profondo il punto x: serve agli effetti, che nelle regole non hanno profondita'
+function profondo(g,x,y=0){let b=15,m=13;for(const u of g.u){const d=Math.abs(u.x-x)+(CARDS[u.k].fly?Math.abs(u.y-y)*.5:0);if(d<m){m=d;b=filaZ(g,u)}}return b}
 function castMove(g,V,u){
  let d=bones.get(u);if(!d){d={t:u.id*1.737,p:u.id*.372,run:0,hurt:0,turn:0,born:0};bones.set(u,d)}
  const k=u.k,st=stOf(g,u.s,k),x=(u.px??u.x)+(u.x-(u.px??u.x))*V.al,dt=W?.pause?0:V.dt,age=(g.t-u.at+V.al)*DT,ice=u.ice>0;
- const Z=1+(u.id*7%5-2)*.041,H=41*kbig(k,st)*Z*castInfo[k][4],z=13+(u.id*7%5-2)*3.5;
+ const Z=1+(u.id*7%5-2)*.041,H=(k==='gigante'||k==='barricata'?41:36)*kbig(k,st)*Z*castInfo[k][4],z=filaZ(g,u);
  const advance=Math.abs(x-(d.x??x)),r=ice?0:unitTime(advance/(dt*CARDS[k].v+.0001));
  d.x=x;d.born=unitTime(d.born+dt*4);
  if(!ice){
@@ -13644,12 +13655,12 @@ function castDraw(c,k,st,H,d,team=0){
   c.fillStyle='#fffbc2';c.beginPath();c.arc(0,0,1.55,0,tauR);c.fill();c.restore()
  }
  if(!hero&&hit>.01&&k!=='barricata'){
-  c.save();c.globalAlpha*=hit;
+  c.save();c.globalAlpha*=hit*.5;
   const spell=['ondina','curatrice','cenere','piromante'].includes(k),bow=k==='vela'||k==='arciera';
   c.lineCap='round';
   for(let i=0;i<3;i++){
    c.beginPath();c.strokeStyle=i===1?'#fff5cd':spell?(k==='curatrice'?'#86ffbb':k==='piromante'?'#ff8b27':tone):light;
-   c.lineWidth=(i===1?1.5:3.1)*hit;
+   c.lineWidth=(i===1?1.2:2)*hit;
    if(spell)c.ellipse(19,-51,21+i*7,8+i*7,t+i*.8,t,t+5);
    else if(k==='tamburino')c.ellipse(14,-50,(1.35-hit)*30+i*11,(1.35-hit)*26+i*9,0,-1.25,1.25);
    else if(bow){c.moveTo(14,-66+i*4);c.lineTo(24+45*hit,-70+i*5)}
@@ -13668,7 +13679,7 @@ function castDraw(c,k,st,H,d,team=0){
  c.restore();return true
 }
 const nitido=(H,k)=>Math.max(128,Math.min(CMD[k]?640:416,Math.ceil(H*1.7*KK*(R3?R3.getPixelRatio():2)/32)*32));
-const bordoTruppa=o=>{o.fragmentShader=o.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float a0=texture2D(map,vUv).a,oa=0.;const float r=.0065;for(int i=0;i<8;i++){float t=float(i)*.7854;oa=max(oa,texture2D(map,vUv+vec2(cos(t),sin(t))*r).a);}float lu=a0*(1.-texture2D(map,vUv+vec2(-.005,.011)).a);diffuseColor.rgb+=(diffuseColor.rgb*1.1+.018)*vec3(1.,.90,.68)*lu;float an=smoothstep(.55,.95,oa);vec3 col=mix(vec3(.030,.018,.055),diffuseColor.rgb,a0);float al=max(a0,an*.92);diffuseColor.rgb=mix(diffuseColor.rgb,col,an);diffuseColor.a=al*opacity;}')};
+const bordoTruppa=o=>{o.fragmentShader='uniform vec3 sq;\n'+o.fragmentShader;o.fragmentShader=o.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float a0=texture2D(map,vUv).a,oa=0.;const float r=.0085;for(int i=0;i<8;i++){float t=float(i)*.7854;oa=max(oa,texture2D(map,vUv+vec2(cos(t),sin(t))*r).a);}float lu=a0*(1.-texture2D(map,vUv+vec2(-.005,.011)).a);diffuseColor.rgb+=(diffuseColor.rgb*1.1+.018)*vec3(1.,.90,.68)*lu;float an=smoothstep(.55,.95,oa);vec3 col=mix(sq,diffuseColor.rgb,a0);float al=max(a0,an*.92);diffuseColor.rgb=mix(diffuseColor.rgb,col,an);diffuseColor.a=al*opacity;}')};
 
 function castMesh(m,k,st,H,d,foe,ice=false,sh=false){
  const u=m.userData;
@@ -13682,7 +13693,7 @@ function castMesh(m,k,st,H,d,foe,ice=false,sh=false){
   }
   geom.computeVertexNormals();
   const mat=new T3.MeshBasicMaterial(nof({map,transparent:true,side:T3.DoubleSide,depthWrite:false}));
-  if(!CMD[k])mat.onBeforeCompile=bordoTruppa;
+  if(!CMD[k]){const sq=new T3.Color(foe?"#e0140c":"#0a5cff");mat.onBeforeCompile=o=>{o.uniforms.sq={value:sq};bordoTruppa(o)}}
   u.skin=new T3.Mesh(geom,mat);u.skin.userData.castOwned=true;u.skin.frustumCulled=false;m.add(u.skin)
  }
  const skin=u.skin,mt=skin.material,a=mt.map.image,c=a.getContext('2d'),vn=nitido(H,k);
@@ -13691,13 +13702,14 @@ function castMesh(m,k,st,H,d,foe,ice=false,sh=false){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,n,n);c.translate(n*.5,n*.8);castDraw(c,k,st,n/1.7,d,foe);
  mt.map.needsUpdate=true;mt.color.setRGB(ice?.48:1,ice?.86:1,ice?1.5:1);mt.opacity=sh?.62:1;
  skin.rotation.set(-PIT,.09*Math.sin(d.t*2)+.18*(d.hit||0),0);
- skin.scale.setScalar(H);skin.renderOrder=CMD[k]?4.6:5+(u.z||17)*.01;return skin
+ skin.scale.setScalar(H);skin.renderOrder=CMD[k]?4.6:5+(u.z||17)*.0098;return skin
 }
 function liteArmy(ctx,g,V){
  const army=g.u.map(u=>({...castMove(g,V,u),u})).sort((a,b)=>a.z-b.z);
  for(const a of army){
-  const {d,H,x,y,z,k,st,foe,u}=a,X=V.me?WW-x:x,Y=-(y-(z-17)*.32);
+  const {d,H,x,y,z,k,st,foe,u}=a,X=V.me?WW-x:x,Y=-(y-(z-17)*.175);
   castShadow(ctx,X,Y+(k==='falena'?y:0),H*.54,k==='falena'?.38:.81);
+  ctx.beginPath();ctx.ellipse(X,Y+(k==='falena'?y:0),H*.34,H*.075,0,0,7);ctx.strokeStyle=foe?'#ff3b30':'#2f9bff';ctx.lineWidth=1.3;ctx.stroke();
   ctx.save();ctx.translate(X,Y);ctx.scale(foe?-1:1,1);
   if(!me.lq&&!a.ice&&k!=='falena'){
    const im=bodyOf(k,st);
@@ -13709,7 +13721,7 @@ function liteArmy(ctx,g,V){
   ctx.restore()
  }
  for(const {u,k,H,x,y,z,foe} of army){
-  const X=V.me?WW-x:x,Y=(z-17)*.32-y-H*(k==='falena'?.8:1.14)-3;
+  const X=V.me?WW-x:x,Y=(z-17)*.175-y-H*(k==='falena'?.8:1.14)-3;
   ctx.fillStyle='#100d22';ctx.fillRect(X-7.5,Y,15,2.4);
   ctx.fillStyle=foe?'#ff6246':'#52d7ff';ctx.fillRect(X-7.1,Y+.4,14.2*Math.max(0,u.hp/u.max),1.6)
  }
@@ -13759,16 +13771,16 @@ function squadOffsets(g,V){
  for(const side of [0,1]){
   const dir=side?-1:1;
   const line=g.u.filter(u=>u.s===side&&!CARDS[u.k].fly&&!CARDS[u.k].decay).sort((a,b)=>dir*(coord(b)-coord(a))||dir*(b.id-a.id));
-  let front=Infinity;
+  const fr=[Infinity,Infinity,Infinity];
   for(const u of line){
-   const x=coord(u)*dir,sz=u.k==='gigante'?17:10;
+   const F=fila(g,u),front=fr[F],x=coord(u)*dir,sz=u.k==='gigante'?17:12;
    let boundary=x;
    for(const v of g.u)if(v.s!==side&&!CARDS[v.k].fly){
     const dist=dir*coord(v)-x;
     if(dist>=-10&&dist<2*sz+3)boundary=Math.min(boundary,x-(2*sz+3-dist)*.5)
    }
-   const at=Math.max(x-34,Math.min(boundary,front-sz));
-   front=at-sz;out.set(u,dir*(at-x))
+   const at=Math.max(x-38,Math.min(boundary-[5,14,0][F],front-sz));
+   fr[F]=at-sz;out.set(u,dir*(at-x))
   }
  }
  return out
@@ -13900,6 +13912,16 @@ const bgP = (() => {
   SC.add(m);
   return m;
 })();
+const STR = {}, strada = (a) => STR[a] ||= (() => { const i = new Image(); i.src = risorsa("./strade/s" + a + ".webp"); return i; })();
+const strP = new T3.Mesh(new T3.PlaneGeometry(760, 34), new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }));
+strP.rotation.x = -PIT; strP.position.set(240, 0, -.5).addScaledVector(UP, -12); strP.renderOrder = -9; strP.visible = false; SC.add(strP);
+function stradaT(a) {
+  const i = strada(a), m = strP.material;
+  if (strP.userData.a === a) return;
+  if (!i.complete || !i.naturalWidth) { strP.visible = false; return; }
+  m.map?.dispose(); m.map = new T3.Texture(i); m.map.encoding = T3.sRGBEncoding; m.map.generateMipmaps = false; m.map.minFilter = T3.LinearFilter; m.map.needsUpdate = m.needsUpdate = true;
+  strP.userData.a = a; strP.visible = true;
+}
 const shP = new T3.Mesh(new T3.PlaneGeometry(1200, 260), new T3.ShadowMaterial({ color: 658452, opacity: 0.4, fog: false, depthWrite: false }));
 shP.rotation.x = -1.5708;
 shP.position.set(240, 0.1, 40);
@@ -13958,13 +13980,14 @@ function thumb(g, a) {
 }
 let P = [], shake = 0, bolts = [], waves = [];
 const FIRE = ["#ffd060", "#ff8a28", "#f04a18", "#5a3430"], BC = { w: ["#8a5c34", "#5c3a20", "#a87848"], s: ["#a09684", "#6c6458", "#c0b6a2"], i: ["#6c7078", "#44484f", "#90959e"] }, I = { palla: "#c8c0b0", bomba: "#8c8478", brace: "#ff9030", gelo: "#b8e8ff", grappolo: "#b0c088", trivella: "#ffd888" };
+let FXZ = 14, FXK = 1;
 function puff(x, y, n, cols, sp2, up2 = 0, gr = 90, life = 0.7) {
   const hard = gr > 150, DU = { "#fff4e0": 1, "#d8c8a8": 1, "#c8c0d0": 1, "#8c8098": 1, "#d4c8b8": 1 };
   for (let i = 0; i < n && P.length < 420; i++) {
     const a = Math.random() * 6.283, b = Math.random() * 6.283, v = Math.random() * sp2;
     {
       const c = cols[Math.random() * cols.length | 0], d = !hard && DU[c];
-      P.push({ d, x, y, z: 14 + (Math.random() - 0.5) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v + up2, vz: Math.cos(b) * v * 0.4, g: gr, l: life * (0.5 + Math.random() * 0.8), m: life, c: d ? "#c8baa4" : c, s: hard ? 1.6 + Math.random() * 3.4 : (d ? 7 : 4) + Math.random() * 8, h: hard, r: a });
+      P.push({ d, x, y, z: FXZ + (Math.random() - 0.5) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v + up2, vz: Math.cos(b) * v * 0.4, g: gr, l: life * (0.5 + Math.random() * 0.8), m: life, c: d ? "#c8baa4" : c, s: FXK * (hard ? 1.6 + Math.random() * 3.4 : (d ? 7 : 4) + Math.random() * 8), h: hard, r: a });
     }
   }
   if (hard) for (let i = 0; i < n / 3 && P.length < 420; i++) P.push({ x: x + (Math.random() - 0.5) * 12, y: y + (Math.random() - 0.5) * 8, z: 12, vx: (Math.random() - 0.5) * 26, vy: 6 + Math.random() * 12, vz: 0, g: -4, l: 0.9 + Math.random() * 0.7, m: 1.2, c: "#a89c8c", s: 12 + Math.random() * 14, d: 1, r: Math.random() * 6 });
@@ -14020,7 +14043,7 @@ const PG = new T3.PlaneGeometry(1, 1), inst = (geo, mat, n, ro = 0) => {
   SC.add(m);
   return m;
 }, BMt = (o) => MB(nof({ transparent: true, depthWrite: false, ...o }));
-const PI3 = inst(bx(1, 1, 1), MB(nof({})), 60), SMO = inst(PG, BMt({ map: TSMO, opacity: 0.5 }), 320, 20), CHI = inst(PG, BMt({ map: TCHIP }), 420, 21), GLO = inst(PG, BMt({ map: TSOFT, blending: T3.AdditiveBlending }), 480, 22), DSC = inst(PG, BMt({ map: TDISC, depthTest: false }), 224, 30), BLOB = inst(PG, BMt({ map: TSOFT, color: 0, opacity: 0.62 }), 70, -4), BAR = inst(PG, MB(nof({ depthTest: false, transparent: true })), 160, 40), DYN = [PI3, SMO, CHI, GLO, DSC, BLOB, BAR];
+const PI3 = inst(bx(1, 1, 1), MB(nof({})), 60), SMO = inst(PG, BMt({ map: TSMO, opacity: 0.5 }), 320, 20), CHI = inst(PG, BMt({ map: TCHIP }), 420, 21), GLO = inst(PG, BMt({ map: TSOFT, blending: T3.AdditiveBlending }), 480, 22), DSC = inst(PG, BMt({ map: TDISC, depthTest: false }), 224, 30), BLOB = inst(PG, BMt({ map: TSOFT, color: 0, opacity: 0.62 }), 70, -4), ANE = inst(PG, BMt({ map: dot(128, (g) => { const q = g.createRadialGradient(64, 64, 20, 64, 64, 62); q.addColorStop(0, "rgba(255,255,255,.22)"); q.addColorStop(.62, "rgba(255,255,255,.34)"); q.addColorStop(.7, "rgba(255,255,255,1)"); q.addColorStop(.9, "rgba(255,255,255,1)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }), depthTest: false, opacity: .8 }), 90, 4.5), BAR = inst(PG, MB(nof({ depthTest: false, transparent: true })), 160, 40), DYN = [ANE, PI3, SMO, CHI, GLO, DSC, BLOB, BAR];
 const O = new T3.Object3D();
 function put3(m, x, y, z, a, b, c, h, rz = 0, rx = -PIT) {
   if (m.count >= m.instanceMatrix.count) return;
@@ -14253,7 +14276,7 @@ function liteDraw(g,V){
  ctx.fillStyle='#283856';ctx.fillRect(0,0,VW,VH);
  if(bg.ok)ctx.drawImage(bg,0,0,VW,VH);
  ctx.save();ctx.translate(OX,GY*KK);ctx.scale(KK,KK);
- liteTerrain(ctx);
+ liteTerrain(ctx);{const i=strada(V.a);if(i.complete&&i.naturalWidth)ctx.drawImage(i,-140,-5,760,34)}
  const sprite=(k,s,x,y,r,f=0)=>{
  const a=cutC(k+s);if(!a)return;
  const [n,m]=nfr(k),w=a.width/n,h=a.height/m,z=FV(k,f);
@@ -14302,7 +14325,7 @@ function draw(g, V) {
     fr = slow = 0;
   }
   for (const m of DYN) m.count = 0;
-  sky(g,V);terrain(g,V);
+  sky(g,V);stradaT(V.a);terrain(g,V);
   const glow = (x, y, z, r, c, rz) => put3(GLO, x, y, z, r * 2, r * 2, 1, c, rz), blob = (x, z, w) => put3(BLOB, x, 0.3, z, w, w * 0.55, 1, "#fff", 0, -1.5708);
   const bar = (x, y, w, f, foe) => {
     put3(BAR, x, y, 24, w + 1.4, 2.8, 1, "#07060c");
@@ -14387,8 +14410,9 @@ function draw(g, V) {
      const step=Math.floor(2*a.d.p);
      if(a.d.run>.55&&d.stride!==step&&!K.fly){d.stride=step;passo(u,V.me)}
      blob(X(a.x),d.z+1,a.H*.81);
-     if(st===3)glow(X(a.x),a.y+13,a.z-2,16*B,foe?'#481710':'#18375a');
-     bar(X(a.x),a.y+a.H*(K.fly?.86:1.13),u.k==="gigante"?18:12,Math.max(0,u.hp/u.max),foe);
+     put3(ANE,X(a.x),K.fly?.6:a.y+.6,d.z+1,a.H*.74,a.H*.95,1,foe?"#ff3b30":"#2f9bff",0,-1.5708);
+     if(st===3)glow(X(a.x),a.y+13,a.z-2,13*B,foe?'#2a0d09':'#0e2136');
+     bar(X(a.x),a.y-filaGiu(a.z)+a.H*(K.fly?.86:1.1),u.k==="gigante"?18:12,Math.max(0,u.hp/u.max),foe);
      continue
     }
     const d = m.userData, mv = g.t - u.mv < 2 && u.ice <= 0, at2 = g.t - u.at + V.al, born = Math.min(1, (d.n = (d.n || 0) + dt) * 5), x = X(L(u.px, u.x));
@@ -14444,7 +14468,7 @@ function draw(g, V) {
       }
       SC.add(gst);
     }
-    gst.children.forEach(m=>{const d=m.userData;if(bodyOf(d.k,d.st)){d.m.visible=false;castMesh(m,d.k,d.st,36*castInfo[d.k][4],{t:now,p:0},0,false,true)}else setF(m,0,"gh")});
+    gst.children.forEach(m=>{const d=m.userData;if(bodyOf(d.k,d.st)){d.m.visible=false;castMesh(m,d.k,d.st,32*castInfo[d.k][4],{t:now,p:0},0,false,true)}else setF(m,0,"gh")});
     gst.position.set(V.ghost.x, 1, 0);
     gst.visible = true;
   } else if (gst) gst.visible = false;
@@ -16487,10 +16511,11 @@ function cifra(ch, x, y, s, c, r) {
   put3(NUM, x, y, 27, s, s, 1, c, r);
 }
 function numero(id, x, y, v, k) {
-  const n = NL.find((n2) => n2.id === id && n2.k === k && n2.t < 0.3);
+  const n = NL.find((n2) => n2.id === id && (n2.k === k || n2.k < 2 && k < 2) && n2.t < 0.3 && n2.a < 1.1);
   if (n) {
     n.v += v;
-    n.t = Math.min(n.t, 0.05);
+    n.k = Math.max(n.k, k);
+    n.t = Math.min(n.t, 0.12);
     return n;
   }
   if (NL.length > 22) NL.shift();
@@ -16498,7 +16523,7 @@ function numero(id, x, y, v, k) {
     const U = Math.max(1, Math.min(1.8, 1.5 / KK));
     for (let i = 0; i < 6 && NL.some((n2) => n2.t < 0.6 && Math.abs(n2.x - x) < 24 * U && Math.abs(n2.y + 16 * Math.min(1, n2.t * 2) - y) < 10 * U); i++) y += 5.5 * U;
   }
-  const q = { id, x: x + (Math.random() - 0.5) * 7, y, v, k, t: 0, d: Math.random() < 0.5 ? -1 : 1 };
+  const q = { id, x: x + (Math.random() - 0.5) * 7, y, v, k, t: 0, a: 0, d: Math.random() < 0.5 ? -1 : 1 };
   NL.push(q);
   return q;
 }
@@ -16524,13 +16549,13 @@ function colpi(g, V, dt) {
       const v = p - u.hp;
       if (v > 0.5) {
         const big = v > u.max * 0.24;
-        numero(u.id, m.position.x, (d.top || 0) + 15 * d.h, v, big ? 1 : 0);
+        numero("t" + u.s + Math.round(u.x / 38), m.position.x, (d.top || 0) - filaGiu(d.z || 20) + 15 * d.h, v, big ? 1 : 0);
         d.kb = Math.min(1, (d.kb || 0) + (big ? 1 : 0.4));
         if (big) {
           scintille(u.x, (d.top || 0) + 12, d.z + 2, 7, u.s ? 1 : -1);
           zoomTo(m.position.x, 24, 0.035);
         }
-      } else if (v < -0.5) numero(u.id, m.position.x, (d.top || 0) + 15 * d.h, -v, 2);
+      } else if (v < -0.5) numero("c" + u.s + Math.round(u.x / 38), m.position.x, (d.top || 0) - filaGiu(d.z || 20) + 15 * d.h, -v, 2);
     }
     for (const S of g.sd) {
       let sum = 0, n = 0, cx_ = 0, cy_ = 0;
@@ -16562,9 +16587,9 @@ function colpi(g, V, dt) {
     }
   }
   const U = Math.max(1, Math.min(1.8, 1.5 / KK));
-  NL = NL.filter((n) => (n.t += dt) < (n.k === 1 || n.k === 3 ? 1.15 : 0.85));
+  NL = NL.filter((n) => (n.a += dt, n.t += dt) < (n.k === 1 || n.k === 3 ? 1.15 : 0.85));
   if (mode === "fight") for (const n of NL) {
-    const life = n.k === 1 || n.k === 3 ? 1.15 : 0.85, q = n.t / life, pop = n.t < 0.09 ? 0.5 + n.t / 0.09 * 1.05 : 1.55 - Math.min(0.55, (n.t - 0.09) * 5), s = (n.k === 3 ? 15 : n.k === 1 ? 13 : n.k === 4 ? 8.5 : 9) * U * pop * (q > 0.75 ? (1 - q) * 4 : 1), T = (n.k === 2 ? "+" : "") + Math.max(1, Math.round(n.v)) + (n.k === 1 ? "!" : ""), y = n.y + 16 * (1 - Math.pow(1 - q, 2.4)), x = n.x + n.d * 5 * q;
+    const life = n.k === 1 || n.k === 3 ? 1.15 : 0.85, q = n.t / life, pop = n.t < 0.09 ? 0.5 + n.t / 0.09 * 1.05 : 1.55 - Math.min(0.55, (n.t - 0.09) * 5), s = (n.k === 3 ? 14 : n.k === 1 ? 9 : n.k === 4 ? 7.5 : 6.6) * U * pop * (q > 0.75 ? (1 - q) * 4 : 1), T = (n.k === 2 ? "+" : "") + Math.max(1, Math.round(n.v)) + (n.k === 1 ? "!" : ""), y = n.y + 16 * (1 - Math.pow(1 - q, 2.4)), x = n.x + n.d * 5 * q;
     for (let i = 0; i < T.length; i++) cifra(T[i], x + (i - (T.length - 1) / 2) * s * 0.6, y, s, NC[n.k], n.k === 1 ? -0.08 * n.d : 0);
   }
   MORTI = MORTI.filter((o) => {
@@ -17803,10 +17828,10 @@ function cartaVola(g, e, dr2) {
   m.frustumCulled = false;
   m.material.uniforms.t.value = t;
   m.material.uniforms.e.value.set(EL[TC[e.k].e].c[0]);
-  const D3 = foe ? -1 : 1, gx = foe ? WW - GUN.x : GUN.x, x = dr2 !== void 0 ? X_(dr2) : K.self ? gx - D3 * 52 : gx + D3 * 6, top = Math.min(118, GY - 40);
+  const D3 = foe ? -1 : 1, gx = foe ? WW - GUN.x : GUN.x, x = dr2 !== void 0 ? gx + D3 * 36 : K.self ? gx - D3 * 52 : gx + D3 * 6, top = Math.min(118, GY - 40);
   const x0 = foe ? WW - 40 : XC, y0 = foe ? 60 : -(BH - GY) + 6;
   SC.add(m);
-  CIN.push({ m, t: 0, x0, y0, x1: x, y1: K.self ? Math.min(top, 84) : dr2 !== void 0 ? Math.min(top, 66) : Math.min(top, 96), D: D3, k: e.k, s: K.shot || K.self ? 23 : 27, hold: K.shot ? 0.42 : 0.55, gy: dr2 !== void 0 ? 14 : 60 });
+  CIN.push({ m, t: 0, x0, y0, x1: x, y1: K.self ? Math.min(top, 84) : dr2 !== void 0 ? Math.min(top, 72) : Math.min(top, 96), D: D3, k: e.k, s: K.shot || K.self ? 21 : 20, hold: K.shot ? 0.42 : 0.55, gy: 60 });
   for (const o of CIN) if (o.m !== m && o.t < 1 && Math.abs(o.x1 - x) < 30) o.x1 -= o.D * 18;
 }
 function cinema(dt) {
@@ -17869,6 +17894,8 @@ function fx(g, me2) {
   sndFx(g, me2);
   for (const e of g.ev) {
     const x = e.x, y = e.y;
+    FXZ = /^(hit|die|drum|par|heal)$/.test(e.t) ? profondo(g, x, y) : 14;
+    if (e.t === "bolt") { e.b -= filaGiu(profondo(g, e.a, e.b)); if (e.k !== "torre") e.y -= filaGiu(profondo(g, x, y)); }
     regiaFx(e, g, me2);
     if (e.t === "boom") {
       shake = Math.max(shake, 3 + e.r / 5);
@@ -17892,7 +17919,9 @@ function fx(g, me2) {
       shake = Math.max(shake, 2);
     }
     if (e.t === "hit") {
-      puff(x, y, 3, ["#fff", "#ffe078"], 50, 10);
+      FXK = 0.42;
+      puff(x, y, 3, ["#ffcf70", "#ff9c48"], 46, 10);
+      FXK = 1;
     }
     if (e.t === "bolt") {
       bolts.push({ ...e, l: 0 });
@@ -17912,7 +17941,7 @@ function fx(g, me2) {
     }
     if (e.t === "heal") puff(x, y, 2, ["#a0f080"], 14, 14, -10);
     if (e.t === "drum") puff(x, y + 34, 2, ["#ffb84a", "#5aa8e0"], 30, 24, -6);
-    if (e.t === "par") puff(x, y, 14, ["#ffffff", "#9fe0ff", "#ffe28a"], 70, 40, 20);
+    if (e.t === "par") { FXK = 0.6; puff(x, y, 9, ["#9fe0ff", "#ffe28a"], 70, 40, 20); FXK = 1; }
     if (e.t === "mend") {
       puff(x, y, 9, ["#ffd24a", "#fff"], 40, 10);
     }
@@ -17933,6 +17962,7 @@ function fx(g, me2) {
       shake = 22;
     }
   }
+  FXZ = 14;
   g.ev.length = 0;
 }
 const SUONI = {
@@ -18489,7 +18519,7 @@ function statH(k, s) {
     if (K.par) riga("Para un colpo ogni", K.par, null, "", " secondi");
     if (K.arc) riga("Danno agli altri nel fendente", "70%", 0.7);
     if (K.cd >= 0.5 && K.dmg) riga("Colpisce ogni", it1(K.cd), null, "", K.cd === 1 ? " secondo" : " secondi");
-    if (K.v) riga("Velocit\xE0", K.v > 45 ? "Molto alta" : K.v > 32 ? "Alta" : K.v > 24 ? "Media" : "Bassa", K.v / 58);
+    if (K.v) riga("Velocit\xE0", K.v > 48 ? "Molto alta" : K.v > 35.5 ? "Alta" : K.v > 26.6 ? "Media" : "Bassa", K.v / 61);
     if (K.hp && K.dmg) riga("Gittata", K.r > 30 ? it1(K.r / CELL) : "Corpo a corpo", K.r > 30 ? K.r / 88 : null, "", K.r > 30 ? " blocchi" : "");
     const area = K.boom || K.sp || K.rad;
     if (area) riga("Raggio dell'area", it1(area / CELL), area / 46, "", " blocchi");
@@ -20318,7 +20348,7 @@ const CO_V=T3&&[new T3.Vector3(),new T3.Vector3(),new T3.Vector3()];
 // dove cade il campo sullo schermo in questo istante: segue zoom e scosse della telecamera
 function colpoMisura(o,cam){const [a,b,c]=CO_V;a.set(0,0,15).project(cam);b.set(480,0,15).project(cam);c.set(0,100,15).project(cam);const x0=(a.x+1)/2,y0=(a.y+1)/2,sx=480/238/((b.x-a.x)/2),sy=100/238/((c.y-a.y)/2);o.mp=o.mio?[sx,-sy,-x0*sx,.75+y0*sy]:[-sx,-sy,480/238+x0*sx,.75+y0*sy];o.y0=y0;o.pas=1/sy}
 // le truppe vere: si seguono finche' vivono, poi resta il punto dove sono cadute
-function colpoTruppe(o,g){for(const u of g.u){let i=o.id.indexOf(u.id);if(i<0){if(o.id.length>11||o.tb>.3)continue;i=o.id.push(u.id)-1;o.U[i*4+3]=(u.id*.618)%1}if(u.hp<=0)continue;o.U[i*4]=(o.s?480-u.x:u.x)/238;o.U[i*4+1]=.75-(CARDS[u.k].fly?Math.max(0,(u.y||0)-14):0)/238;o.U[i*4+2]=u.s===o.s?2:1}
+function colpoTruppe(o,g){for(const u of g.u){let i=o.id.indexOf(u.id);if(i<0){if(o.id.length>11||o.tb>.3)continue;i=o.id.push(u.id)-1;o.U[i*4+3]=(u.id*.618)%1}if(u.hp<=0)continue;o.U[i*4]=(o.s?480-u.x:u.x)/238;o.U[i*4+1]=.75+filaGiu(filaZ(g,u))/238-(CARDS[u.k].fly?Math.max(0,(u.y||0)-14):0)/238;o.U[i*4+2]=u.s===o.s?2:1}
  if(o.tb<0||!o.B){let n=0,x=0;for(let i=0;i<12;i++)if(o.U[i*4+2]===1){x+=o.U[i*4];n++}o.B=o.k==='bruno'||o.k==='cenere'?[428/238,.75-42/238]:[n?x/n:1.2,.75-.09]}}
 // a inizio battaglia si prepara tutto, cosi' il colpo parte senza scatti
 async function colpoPrepara(ks){

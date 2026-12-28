@@ -123,4 +123,5 @@ def applica(O):
     s=cambia(s,'qual = me.lq ? 1 : 2;','qual = me.lq ? 1 : 2.5;')
     s=cambia(s,'qual = qual > 1.6 ? 1.6 : 1.25;','qual = qual > 2 ? 2 : qual > 1.6 ? 1.6 : 1.25;')
     s=cambia(s,'const packFaces=',open(Q+'fonte/classi-menu.js',encoding='utf8').read()+'\nconst packFaces=')
+    import campo;s=campo.applica(s,cambia)
     open(p,'w',encoding='utf8').write(s)
