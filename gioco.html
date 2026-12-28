@@ -449,6 +449,10 @@ input{-webkit-user-select:text;user-select:text}
 
 /* col riquadro girato il telefono scambia gli assi: si lasciano liberi entrambi */
 .gira #page,.gira #ov,.gira #dlg,.gira #page *,.gira #dlg *:not(.stage):not(input){touch-action:manipulation!important}
+
+/* niente sfocature dietro ai riquadri: sopra una scena che si muove costano ogni fotogramma */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#top .box,.clock{background:#0c0e18e8!important}
 /* ingresso in battaglia e filmati */
 #ingresso{position:absolute;inset:0;z-index:60;background:#05060d;overflow:hidden}
 #ingresso canvas,#cinema.diretta canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

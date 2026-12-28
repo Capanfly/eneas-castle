@@ -36,3 +36,7 @@ input{-webkit-user-select:text;user-select:text}
 
 /* col riquadro girato il telefono scambia gli assi: si lasciano liberi entrambi */
 .gira #page,.gira #ov,.gira #dlg,.gira #page *,.gira #dlg *:not(.stage):not(input){touch-action:manipulation!important}
+
+/* niente sfocature dietro ai riquadri: sopra una scena che si muove costano ogni fotogramma */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#top .box,.clock{background:#0c0e18e8!important}
