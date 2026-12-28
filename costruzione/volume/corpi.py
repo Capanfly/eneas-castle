@@ -1,7 +1,7 @@
 # corpo, braccia e rilievo di Bruno e del Gigante: dal disegno a pezzi con la profondita'
 import sys,os,json,cv2,numpy as np
 Q=os.path.dirname(os.path.abspath(__file__))+'/';sys.path.insert(0,Q);sys.path.insert(0,Q+'..')
-import profondita as D, truppe_mosse as M, truppe_dati as TD
+import profondita as D, truppe_mosse as M, truppe_dati as TD, eroi_dati as ED
 P=M.P;A=Q+'../sito/r/actors/';O=Q+'dati/'
 TESTA={ # testa del martello da togliere, poi attacco e direzione del manico (in %)
 'bruno1':('66 13 78 13 103 26 103 42 92 55 82 53 80 50 73 47 71.5 43 63 44',(76.5,47),(57,92)),
@@ -21,7 +21,7 @@ MORBIDO={ # capelli, barbe, mantelli: contorno, radice, raggio, forza
 'gigante1':[('28 26 32 4 68 4 62 18 50 22 46 32',(55,18),26,.75),('-2 102 -2 60 12 42 30 32 22 50 8 66 14 90',(28,38),60,.7),('52 32 66 30 68 48 56 46',(60,31),18,.4)],
 'gigante2':[('0 42 2 -2 56 -2 52 14 40 20 36 30 20 28',(48,14),45,1),('-2 96 0 44 10 44 12 60 22 78 8 98',(12,44),50,.8),('40 36 54 34 58 50 46 46',(47,35),18,.4)],
 'gigante3':[('-2 52 -2 14 30 15 36 28 14 40 10 50',(34,22),40,1),('-2 102 -2 48 14 48 20 70 24 84 18 102',(14,46),52,1)]}
-MORBIDO.update(TD.MORBIDO)
+MORBIDO.update(TD.MORBIDO);MORBIDO.update(ED.MORBIDO);B.update(ED.B);TD.PEZZO.update(ED.PEZZO);TD.BRILLA.update(ED.BRILLA)
 def poly(s,W,H,q=4):
     m=np.zeros((H*q,W*q),np.uint8);cv2.fillPoly(m,[np.array([(x*W*q/100,y*H*q/100) for x,y in P(s)],np.int32)],255);return cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA)
 def rilievo(a,z,st,bri=None): # normale + metallo
@@ -79,14 +79,14 @@ def fai(n):
         m=poly(' '.join(f'{x} {y}' for x,y in q['c']),W,H)/255.;tot|=cv2.dilate((m>.08).astype(np.uint8),K)>0
         b=a.copy();b[...,3]=(a[...,3]*m*(1-ht)).astype(np.uint8);pz.append(pulito(b))
     a0=a.copy()
-    if F[0].get('dietro'):
+    if F and F[0].get('dietro'):
         d0=cv2.dilate((poly(' '.join(f'{x} {y}' for x,y in F[0]['c']),W,H)>20).astype(np.uint8),K)>0;a0[d0,3]=0;tot&=~d0
-    if F[0].get('dietro'): solo=np.zeros((H,W),bool)
+    if F and F[0].get('dietro'): solo=np.zeros((H,W),bool)
     else: solo=cv2.dilate((ht>.08).astype(np.uint8),K)>0
     # dove la testa del martello stava sul vuoto non si inventa niente
     vuoto=solo&~(cv2.dilate((cv2.GaussianBlur(((a[...,3]>128)&~solo).astype(np.float32),(0,0),W*.02)>.5).astype(np.uint8),K)>0);a0[vuoto,3]=0;tot=(tot|solo)&~vuoto
-    c=M.rifai(cv2.cvtColor(a0,cv2.COLOR_BGRA2RGBA),tot);base=lama(cv2.cvtColor(c,cv2.COLOR_RGBA2BGRA),tot)
-    if k=='bruno': # il mantello finiva tagliato dritto: orlo mosso
+    c=M.rifai(cv2.cvtColor(a0,cv2.COLOR_BGRA2RGBA),tot);base=lama(cv2.cvtColor(c,cv2.COLOR_RGBA2BGRA),tot) if tot.any() else a0.copy()
+    if k in('bruno','vela','cenere'): # il mantello finiva tagliato dritto: orlo mosso
         yy,xx=np.mgrid[0:H,0:W];u=yy/H*100;orl=(2.2+1.8*np.sin(u*.55)+1.4*np.sin(u*1.27+1))*W/100;orl=np.where(u>(30 if st=='3' else 40),orl,-9);base[...,3]=(base[...,3]*np.clip((xx-orl)/1.5,0,1)).astype(np.uint8)
         v=xx/W*100;of=(4+2.6*np.sin(v*.5)+1.6*np.sin(v*1.13+2))*np.clip(np.abs(v-48)/22-.55,0,1)*H/100;base[...,3]=(base[...,3]*np.clip((H-of-yy)/1.5,0,1)).astype(np.uint8)
     # orlo sotto: rientra nella cintura
@@ -99,13 +99,13 @@ def fai(n):
             x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;cr.append((b[y0:y1,x0:x1],zo[y0:y1,x0:x1],y,None if bri is None else bri[y0:y1,x0:x1]));r=[W+2,int(y),int(x1-x0),int(y1-y0)];y+=y1-y0+2
             d=[round(float(v),4) for v in(x0/W,y0/H,(x1-x0)/W,(y1-y0)/H)];g=griglia(zo,sP,W,H,x0*100/W,y0*100/H,x1*100/W,y1*100/H)
         J.append({**{i:v for i,v in q.items() if i not in('c',)},'r':r,'d':d,'g':g})
-    LW=W+2+max(c_[0].shape[1] for c_ in cr);LH=max(H,y);col=np.zeros((LH,LW,4),np.uint8);nor=np.zeros_like(col);col[:H,:W]=base;nor[:H,:W]=rilievo(base,zb,st)
+    LW=W+2+max([c_[0].shape[1] for c_ in cr]or[0]);LH=max(H,y);col=np.zeros((LH,LW,4),np.uint8);nor=np.zeros_like(col);col[:H,:W]=base;nor[:H,:W]=rilievo(base,zb,st)
     for b,z,y,bb in cr: h,w=b.shape[:2];col[y:y+h,W+2:W+2+w]=b;nor[y:y+h,W+2:W+2+w]=rilievo(b,z,st,bb)
     cv2.imwrite(O+n+'.webp',col,[cv2.IMWRITE_WEBP_QUALITY,92]);cv2.imwrite(O+n+'_n.webp',nor,[cv2.IMWRITE_WEBP_QUALITY,90])
     return n,dict(w=W,h=H,p=J,g=griglia(zb,soft,W,H),**({'at':TESTA[n][1],'gi':TESTA[n][2]} if n in TESTA else {}))
 if __name__=='__main__':
     import fcntl
-    for n in sys.argv[1:] or list(TESTA)+list(TD.MORBIDO):
+    for n in sys.argv[1:] or list(TESTA)+list(TD.MORBIDO)+list(ED.B):
         k,J=fai(n);f=O+'corpi.json'
         with open(O+'.lucchetto','w') as l: # piu' processi insieme
             fcntl.flock(l,fcntl.LOCK_EX);V=json.load(open(f)) if os.path.exists(f) else {};V[k]=J;open(f+'~','w').write(json.dumps(V,separators=(',',':')));os.replace(f+'~',f)

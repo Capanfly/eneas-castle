@@ -21,11 +21,11 @@ BRACCI={'lanciere1':[58,44,82,60,8.5],'lanciere2':[60,48,74,62,8],'lanciere3':[5
 'scudiero1':[57,42,74,29,7.5],'scudiero2':[56,44,68,36,8],'scudiero3':[54,40,74,22,8]}
 for k,J in C.items(): # celle vuote della griglia: non si disegnano
     im=Image.open(Q+'dati/'+k+'.webp').convert('RGBA')
-    if k[:-1] not in('bruno','gigante') and k+':' not in GIU: im=orlo(k,J,im);im.save(B+'r/vol/'+k+'.webp',quality=91);FATTI.add(k+'.webp')
+    if k[:-1] not in('bruno','gigante','vela','cenere') and k+':' not in GIU: im=orlo(k,J,im);im.save(B+'r/vol/'+k+'.webp',quality=91);FATTI.add(k+'.webp')
     a=np.array(im)[...,3]
     def masc(r): x,y,w,h=r;return ''.join('1' if a[y+h*j//14:y+h*(j+1)//14+1,x+w*i//16:x+w*(i+1)//16+1].max(initial=0)>6 else '0' for j in range(14) for i in range(16))
     J['m']=masc([0,0,J['w'],J['h']])
-    if k[:-1] not in('bruno','gigante'):
+    if k[:-1] not in('bruno','gigante','vela','cenere','nix','ondina'):
         J['me']=1
         for p in J['p']: p['me']=1
     for p in J['p']:
@@ -42,7 +42,7 @@ cambia('// ---- le armi si muovono: braccio',js+'// ---- le armi si muovono: bra
 cambia('const J=MOSSE[id],t=d.t,run=d.run||0,arm=','const J=im.vol?VOLU[id]:MOSSE[id],t=d.t,run=d.run||0,arm=')
 cambia("const[r0,r1,r2,r3]=p.r,D=p.d;c.drawImage(im,r0,r1,r2,r3,X+D[0]*b,Y+D[1]*h,D[2]*b,D[3]*h);c.restore()","""if(im.vol){if(J.at&&p===J.p[0]&&c.maglia){const x=X+J.at[0]/100*b+(d.gir||0)*b*.1,y=Y+J.at[1]/100*h,vx=(J.at[0]-J.gi[0])*b,vy=(J.at[1]-J.gi[1])*h,n=c.n;d.mz=[((c.a*x+c.c*y+c.e)/n-.5)*1.7,(.8-(c.b*x+c.d*y+c.f)/n)*1.7,Math.atan2(-(c.b*vx+c.d*vy),c.a*vx+c.c*vy)-Math.PI/2,b*Math.sqrt(Math.abs(c.a*c.d-c.b*c.c))/n*1.7,q];d.mzD=dietro}if(p.g)maglia(c,im,J,p,X,Y,b,h,d);c.restore();continue}
   const[r0,r1,r2,r3]=p.r,D=p.d;c.drawImage(im,r0,r1,r2,r3,X+D[0]*b,Y+D[1]*h,D[2]*b,D[3]*h);c.restore()""")
-cambia("if(k==='bruno'||k==='vela'||k==='cenere'&&st>1){","const vo=c.maglia||!V3D[k+st]?volIm(k+st):null;if(vo){const A=d.arm??((d.hit||0)-(d.prep||0));d.gir=(CMD[k]||k==='gigante'?1:.62)*(.13*Math.sin(t*1.15)+.05*Math.sin(t*2.7)+.34*A)-.06*run;if(d.arm===undefined)d.age=(d.hit||0)>.35&&(d.hitV||0)>-.5?.1:1}\n if(!vo&&(k==='bruno'||k==='vela'||k==='cenere'&&st>1)){")
+cambia("if(k==='bruno'||k==='vela'||k==='cenere'&&st>1){","const vo=c.maglia||!V3D[k+st]?volIm(k+st):null;if(vo){const A=d.arm??((d.hit||0)-(d.prep||0));d.gir=(k==='bruno'||k==='gigante'?1:.62)*(.13*Math.sin(t*1.15)+.05*Math.sin(t*2.7)+.34*A)-.06*run;if(d.arm===undefined)d.age=(d.hit||0)>.35&&(d.hitV||0)>-.5?.1:1}\n if(!vo&&(k==='bruno'||k==='vela'||k==='cenere'&&st>1)){")
 cambia('const mo=armaIm(k+st);if(mo)','const mo=vo||(c.maglia&&V3D[k+st]?null:armaIm(k+st));if(mo)')
 cambia(' if(giu===undefined){c.beginPath()',' if(giu===undefined&&!vo){c.beginPath()')
 cambia('if(mo){const J=MOSSE[k+st];c.drawImage(mo,0,0,J.w,J.h,X,Y,b,h);','if(mo){const J=vo?VOLU[k+st]:MOSSE[k+st];if(vo)maglia(c,mo,J,J,X,Y,b,h,d);else c.drawImage(mo,0,0,J.w,J.h,X,Y,b,h);')
@@ -52,6 +52,9 @@ cambia("vent(p,r,g,b,a){const V=this.V,n=this.n;for(let i=8;i<p.length;i+=4)for(
 cambia('cam=new T3.OrthographicCamera(-1,1,1,-1,0,1);\n // il foglio','cam=new T3.OrthographicCamera(-1,1,1,-1,0,1),fogliN=new T3.WebGLRenderTarget(AW/2,AH/2,{...op,generateMipmaps:true,minFilter:T3.LinearMipmapLinearFilter}),posaN=new T3.WebGLRenderTarget(RW,RH,{...op,minFilter:T3.LinearFilter,generateMipmaps:false});\n // il foglio')
 cambia("'uniform sampler2D m;varying vec2 q;void main(){gl_FragColor=texture2D(m,q);}'","'uniform sampler2D m;uniform float pi;varying vec2 q;void main(){gl_FragColor=texture2D(m,q);if(pi>.5){float a=gl_FragColor.a;gl_FragColor=vec4(.5*a,.5*a,0.,a);}}'")
 cambia('uniforms:{m:{value:null},r:{value:new T3.Vector4}}','uniforms:{m:{value:null},pi:{value:0},r:{value:new T3.Vector4}}')
+# l'alone stava davanti ai comandanti e ne cancellava i colori: davanti ne resta un velo, la forza passa dietro
+cambia("multiplyScalar(.09+.04*S.st+.24*power))","multiplyScalar(.012+.004*S.st+.03*power))")
+cambia("const e=.24+st*.11+q*.4+hit*.3;","const e=Math.min(1,.36+st*.13+q*.42+hit*.3);")
 cambia('/bruno|vela|cenere|nix|ondina/.test','/bruno|vela|cenere|nix|ondina|vol\\/(bruno|gigante)/.test')
 cambia("/mosse/.test(im.src||'')?.5","/vol\\//.test(im.src||'')?.64:/mosse/.test(im.src||'')?.5")
 cambia("function armaIm(id){const J=MOSSE[id];","function armaIm(id){if(VOLU[id]&&!V3D[id])return volIm(id);const J=MOSSE[id];")
