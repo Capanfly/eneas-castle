@@ -24,6 +24,10 @@ def applica(O):
     s=cambia(s,' film3:d=>showRoyalFilm',' storia:()=>{closeD();storia()},\n film3:d=>showRoyalFilm')
     s=cambia(s,'  o.stars=Object','  o.sto=m.sto?1:0;\n  o.stars=Object')
     s=cambia(s,'  $("ld").remove();','  $("ld").remove();storia(true);')
+    # la guida completa, anche dal menu principale
+    s,n=re.subn(r'(?m)^const helpD = \(\) => dlg\(.*$',lambda m:open(Q+'fonte/guida.js',encoding='utf8').read(),s);assert n==1
+    s=cambia(s,'<button class="gear" data-a="settings"','<button class="gear guidab" data-a="help" aria-label="Guida al gioco">?</button><button class="gear" data-a="settings"')
+    s=cambia(s,'<button data-a="mute">${muteT()}</button><button class="no" data-a="quit2">','<button data-a="mute">${muteT()}</button><button data-a="help">Guida</button><button class="no" data-a="quit2">')
     # colpi finali a tutto schermo
     s=cambia(s,'const packFaces=',open(Q+'fonte/colpo.js',encoding='utf8').read()+'\nconst packFaces=')
     s=cambia(s,'  mossa(k,mine2,true);\n  sndB("stacco");','  if(!colpoVia(k,e.s))mossa(k,mine2,true);\n  sndB("stacco");')
