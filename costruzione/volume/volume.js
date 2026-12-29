@@ -5,7 +5,7 @@ function volIm(id){const J=VOLU[id];if(!J)return null;let i=VIM[id];if(!i){i=VIM
 const LUN=4,LUCI={p:{value:Array.from({length:LUN},()=>new T3.Vector4(0,0,0,1))},c:{value:Array.from({length:LUN},()=>new T3.Vector3)},t:{value:0},drago:[null,null]};
 const LC=new T3.Color();
 function luciVolume(now){const L=[];for(const d of LUCI.drago)if(d&&d.k>.02){L.push(d);if(d.q>.05)L.push({x:d.gx,y:12,z:34,k:d.q*1.3,r:105,c:d.c})}
- for(const w of waves)if(w.l>0&&w.l<1&&w.r>28)L.push({x:X(w.x),y:w.y+6,z:40,k:1.5*(1-w.l)*Math.min(1,w.l*8),r:w.r*1.5,c:w.c});
+ for(const w of waves)if(w.l>0&&w.l<1&&w.r>28)L.push({x:X_(w.x),y:w.y+6,z:40,k:1.5*(1-w.l)*Math.min(1,w.l*8),r:w.r*1.5,c:w.c});
  L.sort((a,b)=>b.k*b.r-a.k*a.r);for(let i=0;i<LUN;i++){const l=L[i];if(l){LUCI.p.value[i].set(l.x,l.y,l.z,l.r);LC.set(l.c).convertSRGBToLinear();LUCI.c.value[i].set(LC.r,LC.g,LC.b).multiplyScalar(l.k)}else LUCI.c.value[i].set(0,0,0)}LUCI.t.value=now}
 const LUCE=`uniform vec4 lP[${LUN}];uniform vec3 lC[${LUN}],aria;
 vec3 fuochi(vec3 N,vec3 P,out vec3 sp,vec3 E,float gl){vec3 s=vec3(0.);sp=vec3(0.);for(int i=0;i<${LUN};i++){vec3 d=lP[i].xyz-P;float q=length(d);d/=q;float a=1./(1.+q*q/(lP[i].w*lP[i].w));a*=a*1.9;s+=lC[i]*a*max(0.,dot(N,d)*.75+.25);sp+=lC[i]*a*pow(max(0.,dot(reflect(-d,N),E)),gl);}return s;}

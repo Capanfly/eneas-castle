@@ -88,6 +88,13 @@ cambia("for(let n=1;n<=3;n++)bodyOf(p.cmd,n);for(let k of p.deck)if(castInfo[k])
 cambia("const A=[MOSSE[k+n]?null:im,armaIm(k+n),","const vq=VOLU[k+n],vi=vq&&volIm(k+n);const A=[vq||MOSSE[k+n]?null:im,vq?vi:armaIm(k+n),")
 cambia("if(MOSSE[k+n]&&!A[1]){","if((vq||MOSSE[k+n])&&!A[1]){")
 cambia("pg._pr=1;R3.compile(SC,CAM)}","pg._pr=1;const tw=provini();SC.add(tw);R3.compile(SC,CAM);SC.remove(tw)}")
+# un errore in un fotogramma non spegne il 3D: si salta quel fotogramma. Ai disegni piatti si passa solo se non si riesce piu' a disegnare
+cambia("}catch(err){if(!R3)throw err;console.warn(err);simpleMode()}","if(R3)CADUTA.n=0}catch(err){if(!R3)throw err;if(!CADUTA.n)console.error(err);try{R3.setRenderTarget(null);R3.autoClear=true}catch{}if(++CADUTA.n>150)simpleMode()}")
+cambia("  if (!R3){regiaPasso(g,V,V.dt);return liteDraw(g,V)}\n","  if (!R3){regiaPasso(g,V,V.dt);return liteDraw(g,V)}\n  if (CADUTA.persa) return regiaPasso(g,V,V.dt);\n")
+# l'iPhone puo' togliere la scheda grafica (memoria, app in secondo piano): si aspetta che la ridia e si rifa' il foglio dei pezzi
+cambia('cv.addEventListener("webglcontextlost",e=>{e.preventDefault();simpleMode()});','cv.addEventListener("webglcontextlost",e=>{e.preventDefault();CADUTA.persa=1;const v=()=>{if(!CADUTA.persa)return;if(document.hidden)return setTimeout(v,3000);simpleMode();CADUTA.persa=0};setTimeout(v,6000)});cv.addEventListener("webglcontextrestored",()=>{CADUTA.persa=0;CADUTA.n=0;if(ATT)ATT.rinasci()});')
+cambia("const ATT=(()=>{","const CADUTA={n:0,persa:0};\nconst ATT=(()=>{")
+cambia("return{p_:posa_,","return{rinasci(){posti=new Map();coda=[];px=py=2;alto=0;pulisci=true;epoca++},p_:posa_,")
 os.remove(B+'gioco.js');open(B+'gioco.js','w',encoding='utf8').write(s)
 os.makedirs(B+'r/vol',exist_ok=True)
 for f in os.listdir(Q+'dati'):

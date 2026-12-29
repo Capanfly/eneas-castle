@@ -13623,7 +13623,7 @@ function volIm(id){const J=VOLU[id];if(!J)return null;let i=VIM[id];if(!i){i=VIM
 const LUN=4,LUCI={p:{value:Array.from({length:LUN},()=>new T3.Vector4(0,0,0,1))},c:{value:Array.from({length:LUN},()=>new T3.Vector3)},t:{value:0},drago:[null,null]};
 const LC=new T3.Color();
 function luciVolume(now){const L=[];for(const d of LUCI.drago)if(d&&d.k>.02){L.push(d);if(d.q>.05)L.push({x:d.gx,y:12,z:34,k:d.q*1.3,r:105,c:d.c})}
- for(const w of waves)if(w.l>0&&w.l<1&&w.r>28)L.push({x:X(w.x),y:w.y+6,z:40,k:1.5*(1-w.l)*Math.min(1,w.l*8),r:w.r*1.5,c:w.c});
+ for(const w of waves)if(w.l>0&&w.l<1&&w.r>28)L.push({x:X_(w.x),y:w.y+6,z:40,k:1.5*(1-w.l)*Math.min(1,w.l*8),r:w.r*1.5,c:w.c});
  L.sort((a,b)=>b.k*b.r-a.k*a.r);for(let i=0;i<LUN;i++){const l=L[i];if(l){LUCI.p.value[i].set(l.x,l.y,l.z,l.r);LC.set(l.c).convertSRGBToLinear();LUCI.c.value[i].set(LC.r,LC.g,LC.b).multiplyScalar(l.k)}else LUCI.c.value[i].set(0,0,0)}LUCI.t.value=now}
 const LUCE=`uniform vec4 lP[${LUN}];uniform vec3 lC[${LUN}],aria;
 vec3 fuochi(vec3 N,vec3 P,out vec3 sp,vec3 E,float gl){vec3 s=vec3(0.);sp=vec3(0.);for(int i=0;i<${LUN};i++){vec3 d=lP[i].xyz-P;float q=length(d);d/=q;float a=1./(1.+q*q/(lP[i].w*lP[i].w));a*=a*1.9;s+=lC[i]*a*max(0.,dot(N,d)*.75+.25);sp+=lC[i]*a*pow(max(0.,dot(reflect(-d,N),E)),gl);}return s;}
@@ -13883,6 +13883,7 @@ const bordoTruppa=o=>{o.fragmentShader='uniform vec3 sq;\n'+o.fragmentShader;o.f
 
 // ---- truppe e comandanti composti dalla scheda grafica ----
 // castDraw disegna come su una tela, ma qui ogni pezzo diventa triangoli: una sola consegna per tutti, niente immagini ricaricate a ogni fotogramma
+const CADUTA={n:0,persa:0};
 const ATT=(()=>{if(!R3||!R3.capabilities.isWebGL2)return null;
  const AW=4096,AH=2048,op={depthBuffer:false,stencilBuffer:false,encoding:T3.LinearEncoding};
  const fogli=new T3.WebGLRenderTarget(AW,AH,{...op,generateMipmaps:true,minFilter:T3.LinearMipmapLinearFilter}),RW=2048,RH=lightStart?1024:2048,posa_=new T3.WebGLRenderTarget(RW,RH,{...op,samples:4,minFilter:T3.LinearFilter,generateMipmaps:false});
@@ -13973,7 +13974,7 @@ void main(){vec4 c=P(q);if(c.a>.01)c.rgb=volume(min(c.rgb/c.a,1.),c.a)*c.a;if(bo
  let pg=null,lista=[];
  function scalda(g){if(pg!==g){pg=g;lista=[];g.pl.forEach((p,s)=>{for(let n=1;n<4;n++)lista.push([p.cmd,n]);for(const k of p.deck)if(castInfo[k])lista.push([k,stOf(g,s,k)])})}
   const q=lista[0];if(!q){if(pg&&!pg._pr&&g.d2){const m=W?W.me:0;for(const s of[0,1])if(testaPronta(s!==m,g.pl[s].ct||0))return;pg._pr=1;const tw=provini();SC.add(tw);R3.compile(SC,CAM);SC.remove(tw)}return}const[k,n]=q,im=bodyOf(k,n);if(!im){lista.push(lista.shift());return}const vq=VOLU[k+n],vi=vq&&volIm(k+n);const A=[vq||MOSSE[k+n]?null:im,vq?vi:armaIm(k+n),...(k==='falena'||k==='barricata'?[]:['boot','thigh','Coat'].map(x=>bodyOf(k+x,n)))];if((vq||MOSSE[k+n])&&!A[1]){lista.push(lista.shift());return}A.forEach(x=>x&&posto(x));lista.shift()}
- return{p_:posa_,f_:fogli,T_:T,materiale,disegna,consegna,scalda,vivi,stato:()=>({vivi:vivi.size,pezzi:posti.size,py,epoca,vert:ge.drawRange.count})}})();
+ return{rinasci(){posti=new Map();coda=[];px=py=2;alto=0;pulisci=true;epoca++},p_:posa_,f_:fogli,T_:T,materiale,disegna,consegna,scalda,vivi,stato:()=>({vivi:vivi.size,pezzi:posti.size,py,epoca,vert:ge.drawRange.count})}})();
 function castMesh(m,k,st,H,d,foe,ice=false,sh=false){
  const u=m.userData;if(k==='falena'&&ATT){const f=falena3(m,st,H,d,foe,ice,sh);if(f)return f}
  if(!u.skin){
@@ -14601,6 +14602,7 @@ function liteDraw(g,V){
 function draw(g, V) {
   castWarm(g);
   if (!R3){regiaPasso(g,V,V.dt);return liteDraw(g,V)}
+  if (CADUTA.persa) return regiaPasso(g,V,V.dt);
   if (owner !== g) reset(g, V.me);
   land(V.a);
   if (fr % 2) warm();
@@ -19261,7 +19263,7 @@ function frame(now) {
   const K = pick >= 0 && mode === "fight" ? CARDS[cardOf(W.g, W.me, pick)] : null;
   tiltT(now);
   colpoT(Math.min(dt, 0.05), now);
-  try{draw(W.g, { me: W.me, a: W.a, al: W.end ? 1 : Math.min(1, W.ac / DT), dt: Math.min(dt, 0.05), t: now / 1e3, aim, ghost, zone: K && K.num });}catch(err){if(!R3)throw err;console.warn(err);simpleMode()}
+  try{draw(W.g, { me: W.me, a: W.a, al: W.end ? 1 : Math.min(1, W.ac / DT), dt: Math.min(dt, 0.05), t: now / 1e3, aim, ghost, zone: K && K.num });if(R3)CADUTA.n=0}catch(err){if(!R3)throw err;if(!CADUTA.n)console.error(err);try{R3.setRenderTarget(null);R3.autoClear=true}catch{}if(++CADUTA.n>150)simpleMode()}
   mossaT(Math.min(dt, 0.05));
   marchio(now / 1e3);
   intervalli(W.g);
@@ -21581,7 +21583,7 @@ function boot2(d) {
   $("ld").remove();storia(true);
   setTimeout(connect,50);setTimeout(scenaPrima,300);
 }
-cv.addEventListener("webglcontextlost",e=>{e.preventDefault();simpleMode()});
+cv.addEventListener("webglcontextlost",e=>{e.preventDefault();CADUTA.persa=1;const v=()=>{if(!CADUTA.persa)return;if(document.hidden)return setTimeout(v,3000);simpleMode();CADUTA.persa=0};setTimeout(v,6000)});cv.addEventListener("webglcontextrestored",()=>{CADUTA.persa=0;CADUTA.n=0;if(ATT)ATT.rinasci()});
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => me ? { me } : {});
 if (hot && hot.ready) {
